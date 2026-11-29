@@ -5,11 +5,14 @@
   const category = finder.querySelector('#product-family');
   const results = finder.querySelector('#product-results');
   const groups = [...finder.querySelectorAll('[data-family]')];
-  const pageSize = 12;
+  const filterGroups = [...finder.querySelectorAll('[data-browse-family]')];
+  let activeType = '';
+  const pageSize = Number(finder.dataset.pageSize) || 12;
   let page = 1, pageCount = 1;
   const normalize = value => value.normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f\u0670\u2066-\u2069]/g, '').toLowerCase().replace(/\b([a-z][a-z0-9]*)[-–—](?=\d)/g, '$1').replace(/[-–—]/g, ' ').replace(/\bdn\s+(?=\d)/g, 'dn');
   // SEARCH MATCHER START
-  const matchEntry = (item, tokens) => {
+  const matchEntry = (item, tokens, includeRelated = true) => {
+    if (!tokens.length) return { item, related: null };
     const contains = text => {
       const normalized = normalize(text);
       return tokens.every(token => {
@@ -23,7 +26,9 @@
       });
     };
     if (contains(item.searchText)) return { item, related: null };
-    const related = (item.relatedConfigurations || []).find(model => contains(model.searchText));
+    // Supplemental models share a detail page, but may have a different
+    // function or outlet from the pictured configuration's verified filter.
+    const related = includeRelated && (item.relatedConfigurations || []).find(model => contains(model.searchText));
     return related ? { item, related } : null;
   };
   // SEARCH MATCHER END
@@ -33,7 +38,8 @@
   }]));
   const catalog = groups.flatMap(group => [...group.querySelectorAll('.product-card[data-search]')].map(card => ({
     family: group.dataset.family,
-    card: card.cloneNode(true),
+    types: (card.dataset.browseTypes || '').split(' '),
+    card,
     searchText: card.dataset.search,
     relatedConfigurations: [...card.querySelectorAll('[data-related-model]')].map(link => ({
       name: link.dataset.modelName, href: link.getAttribute('href'), image: link.dataset.modelImage, imageCaption:link.dataset.modelImageCaption,
@@ -76,6 +82,7 @@
       }
       const card = item.card.cloneNode(true);
       card.hidden = false;
+      if (activeType) card.querySelector('.product-card__models')?.remove();
       if (related) {
         const title = card.querySelector('h3 a');
         const image = card.querySelector('img.finder-js-image');
@@ -108,32 +115,47 @@
     // Chrome from retaining a cancelled lazy-load state from a hidden page.
     results.replaceChildren(fragment);
   };
-  results.replaceChildren();
   const storageKey = 'product-finder:' + location.pathname;
   const restore = () => {
     const params = new URLSearchParams(location.search);
     let saved = {};
-    try { saved = JSON.parse(sessionStorage.getItem(storageKey) || '{}'); } catch {}
-    const explicit = params.has('q') || params.has('category') || params.has('page');
+    try { saved = JSON.parse(sessionStorage.getItem(storageKey)) || {}; } catch {}
+    const explicit = ['q', 'category', 'page', 'type'].some(key => params.has(key));
     search.value = explicit ? params.get('q') || '' : saved.q || '';
     category.value = explicit ? params.get('category') || '' : saved.category || '';
+    activeType = (explicit ? params.get('type') : saved.type) || '';
     page = Math.max(1, Math.floor(Number(explicit ? params.get('page') || 1 : saved.page || 1)) || 1);
     if (!Number.isFinite(page)) page = 1;
   };
   const persist = () => {
-    const state = { q: search.value, category: category.value, page };
+    const state = { q: search.value, category: category.value, type: activeType, page };
     try { sessionStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
     const url = new URL(location.href);
     // Keep explicit empty values so a cleared filter overrides saved state.
     url.searchParams.set('q', state.q);
     url.searchParams.set('category', state.category);
+    if (activeType) url.searchParams.set('type', activeType);
+    else url.searchParams.delete('type');
     url.searchParams.set('page', String(page));
     try { history.replaceState(history.state, '', url); } catch {}
   };
   const update = () => {
     const tokens = normalize(search.value).trim().split(/\s+/).filter(Boolean);
     const selectedFamilies = new Set((category.selectedOptions[0]?.dataset.familyMembers || category.value).split(/\s+/).filter(Boolean));
-    const matches = catalog.filter(item => !category.value || selectedFamilies.has(item.family)).map(item => matchEntry(item, tokens)).filter(Boolean);
+    const currentGroup = filterGroups.find(group => group.dataset.browseFamily === category.value);
+    const links = currentGroup ? [...currentGroup.querySelectorAll('[data-browse-filter]')] : [];
+    if (!links.some(link => link.dataset.browseFilter === activeType)) activeType = '';
+    filterGroups.forEach(group => { group.hidden = group !== currentGroup; });
+    links.forEach(link => {
+      if (link.dataset.browseFilter === activeType) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+      const url = new URL(link.href);
+      if (search.value) url.searchParams.set('q', search.value);
+      else url.searchParams.delete('q');
+      link.href = url.href;
+    });
+    const matches = catalog.filter(item => (!category.value || selectedFamilies.has(item.family))
+      && (!activeType || item.types.includes(activeType))).map(item => matchEntry(item, tokens, !activeType)).filter(Boolean);
     const count = matches.length;
     pageCount = Math.max(1, Math.ceil(count / pageSize));
     page = Math.min(page, pageCount);
@@ -147,13 +169,40 @@
   };
   const change = () => { page = 1; update(); persist(); };
   search.addEventListener('input', change);
-  category.addEventListener('change', change);
+  category.addEventListener('change', () => { activeType = ''; change(); });
+  finder.querySelectorAll('[data-browse-filter]').forEach(link => link.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (activeType !== link.dataset.browseFilter) {
+      persist();
+      try { history.pushState(null, '', link.href); } catch { return; }
+    }
+    event.preventDefault();
+    activeType = link.dataset.browseFilter;
+    change();
+  }));
   finder.querySelector('[data-finder-reset]').addEventListener('click', () => {
-    search.value = ''; category.value = ''; change(); search.focus();
+    search.value = ''; category.value = ''; activeType = ''; change(); search.focus();
   });
   finder.querySelectorAll('.finder-shortcuts a').forEach(link => link.addEventListener('click', () => {
-    search.value = ''; category.value = link.hash.slice(1); change();
+    search.value = ''; category.value = link.hash.slice(1); activeType = ''; change();
   }));
+  document.querySelectorAll('.global-product-category[href*="?category="]').forEach(link => {
+    const url = new URL(link.href);
+    if (url.origin !== location.origin || url.pathname !== location.pathname) return;
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      // Give Back an explicit filter, even when the original URL had no query.
+      persist();
+      try { history.pushState(null, '', url); } catch { return; }
+      event.preventDefault();
+      search.value = '';
+      activeType = '';
+      category.value = url.searchParams.get('category');
+      change();
+      category.focus({ preventScroll: true });
+      finder.scrollIntoView({ behavior: 'instant', block: 'start' });
+    });
+  });
   const turnPage = step => {
     page = Math.max(1, Math.min(pageCount, page + step)); update(); persist();
     finder.scrollIntoView({ behavior: 'instant', block: 'start' });
@@ -162,6 +211,8 @@
   finder.querySelectorAll('[data-page-next]').forEach(button => button.addEventListener('click', () => turnPage(1)));
   finder.querySelector('.finder-controls').hidden = false;
   restore(); update();
-  window.addEventListener('pageshow', () => { restore(); update(); });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) { restore(); update(); }
+  });
   window.addEventListener('popstate', () => { restore(); update(); });
 })();

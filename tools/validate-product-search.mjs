@@ -139,5 +139,5 @@ for (const page of pages) {
   }
   check(matches('ZSTDY115-93°C Q5A 3/4').length === 0, `${page.locale}: researched DN20 model cannot inherit another configuration's 3/4 connection`);
 }
-check(script.includes('const pageSize = 12;') && script.includes("window.addEventListener('popstate'") && script.includes("window.addEventListener('pageshow'"), 'Pagination and restore event handlers remain intact');
+check(pages.every(page => page.pageSize === 12) && script.includes("window.addEventListener('popstate'") && script.includes("window.addEventListener('pageshow'"), 'Pagination and restore event handlers remain intact');
 console.log(`Product search validation passed: ${checks} assertions across English and Arabic indexes.`);

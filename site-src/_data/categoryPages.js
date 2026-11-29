@@ -6,6 +6,7 @@ import { createSeoMetadata } from "./seo.js";
 import { createSiteNavigation } from "./navigation.js";
 import { CATEGORY_SEO_FOCUS } from "./categorySeoFocus.js";
 import { listingInquiryDrafts } from "../lib/inquiry.js";
+import { browseFilterLinks } from '../lib/browse-filter-links.js';
 
 export default PRODUCT_FAMILIES.flatMap((family) => SUPPORTED_LOCALES.map((locale) => {
   const copy = DIRECTORY_COPY[locale];
@@ -22,6 +23,7 @@ export default PRODUCT_FAMILIES.flatMap((family) => SUPPORTED_LOCALES.map((local
     route,
     navigation: createSiteNavigation(family.routeId, locale, route.outputPath),
     familyId: family.id,
+    filterGroup: browseFilterLinks(family.id, locale, route.productsHref),
     familyName,
     familyDescription: localizedText(family.description, locale),
     relatedCategory: family.id === 'sprinklers' ? {

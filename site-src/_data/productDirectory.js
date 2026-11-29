@@ -180,7 +180,7 @@ export const PRODUCT_FAMILIES = [
   },
   {
     id: "indoor-hydrants", routeId: "category:indoor-hydrants",
-    name: text("Indoor Fire Hydrants", "محابس الحريق الداخلية", "室内消火栓"),
+    name: text("Indoor Hydrants & Landing Valves", "محابس الحريق الداخلية وصمامات مآخذ الخراطيم", "室内消火栓及栓阀"),
     description: text("Indoor fire-water outlet valves in standard, slanted, double-outlet and pressure-regulating configurations.", "محابس مخارج مياه الحريق الداخلية بتكوينات قياسية ومائلة ومزدوجة المخرج ومنظمة للضغط.", "标准、斜式、双出口和减压稳压配置的室内消火栓。"),
     image: "products/室内消防栓/export-slanted-hydrant-valve/export-slanted-front.jpg",
     products: [
@@ -205,8 +205,8 @@ export const PRODUCT_FAMILIES = [
   },
   {
     id: "fire-department-connections", routeId: "category:fire-department-connections",
-    name: text("Fire Department Connections", "وصلات تزويد أنظمة الحريق بالمياه", "消防水泵接合器"),
-    description: text("Fire-service water inlet assemblies organized by installation arrangement and system-side connection.", "مجموعات إدخال مياه خدمة الإطفاء مرتبة حسب طريقة التركيب والتوصيل من جهة النظام.", "按安装方式和系统侧连接分类的消防水泵接合器。"),
+    name: text("Fire Department Connections & Hose Manifolds", "وصلات تغذية أنظمة الحريق وموزعات الخراطيم", "消防水泵接合器与分水器"),
+    description: text("Browse fire department inlets, hose distributors and two-way manifolds by product type.", "تصفّح وصلات تغذية أنظمة الحريق وموزعات الخراطيم والمجمعات ثنائية الفروع حسب نوع المنتج.", "按用途选购消防水泵接合器、分水器和双路管汇。"),
     image: "products/消防水泵接合器/russian-pattern-fire-department-connection/65-16k-65-front.png",
     products: [
       ["product:russian-pattern-fire-department-connection", "Russian-Pattern Fire Department Connection", "وصلة تغذية حريق بالنمط الروسي", "products/消防水泵接合器/russian-pattern-fire-department-connection/65-16k-65-front.png"],

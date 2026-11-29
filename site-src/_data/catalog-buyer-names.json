@@ -238,8 +238,8 @@
         "ar": "موزع خرطوم حريق ثنائي الاتجاه بذراعين — UF-043"
       },
       "p15-04": {
-        "en": "Twin-Handwheel Flanged Two-Way Fire Hose Distributor — RHS-010",
-        "ar": "موزع خرطوم حريق ثنائي الاتجاه بعجلتي تشغيل فلنجي — RHS-010"
+        "en": "Flanged Twin-Valve Manifold — RHS-010",
+        "ar": "مشعب بقاعدة فلنجية وصمامين — RHS-010"
       },
       "p15-05": {
         "en": "Twin-Valve Two-Way Fire Hose Distributor — SF-040 / SF-041",
@@ -342,8 +342,8 @@
         "ar": "مجموعة محاث رغوة — HRP-081 / HRP-082 / HRP-083"
       },
       "p19-04": {
-        "en": "Three-Connection Fire Department Connection — UF-033",
-        "ar": "وصلة تزويد نظام الحريق بالمياه ثلاثي التوصيل — UF-033"
+        "en": "Three-Branch NH Connection — UF-033",
+        "ar": "وصلة NH بثلاثة فروع — UF-033"
       },
       "p19-05": {
         "en": "Quick-Connect Nozzle Adapter — UF-033 / UF-034",

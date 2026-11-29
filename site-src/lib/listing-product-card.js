@@ -2,6 +2,7 @@ import { thumbnailFor } from '../_data/catalogThumbnails.js';
 import { localizedText, productSuffix } from '../_data/productDirectory.js';
 import { SITE_ROUTES, resolveSiteRoute } from '../_data/siteRoutes.js';
 import { listingInquiryDrafts } from './inquiry.js';
+import { browseFiltersForProduct } from '../_data/productBrowseFilters.js';
 
 export function listingProductCard(product, locale, route, family) {
   const name = localizedText(product.name, locale);
@@ -13,6 +14,7 @@ export function listingProductCard(product, locale, route, family) {
   const configurationHref = item => detailHref + (item.suffix || '#' + item.anchor);
   return {
     name,
+    browseTypes: browseFiltersForProduct(family.id, product).join(' '),
     seriesId: product.seriesId,
     inquiry,
     imageLabel: product.imageLabel,

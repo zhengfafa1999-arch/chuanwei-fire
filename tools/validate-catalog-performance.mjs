@@ -1,5 +1,7 @@
 import {PRODUCT_FAMILIES,flatProducts,productSuffix} from '../site-src/_data/productDirectory.js';
 import {SITE_ROUTES} from '../site-src/_data/siteRoutes.js';
+import productIndexPages from '../site-src/_data/productIndexPages.js';
+import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import fs from 'node:fs';import http from 'node:http';import os from 'node:os';import path from 'node:path';import {spawn,execFileSync} from 'node:child_process';
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
@@ -74,9 +76,63 @@ async function evaluate(client, expression) {
 
 
 const root=process.cwd();const evidence=root+'/docs/evidence/catalog-performance';fs.mkdirSync(evidence,{recursive:true});const browserPath=process.env.BROWSER_PATH||'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';const browserProfile=process.env.BROWSER_PROFILE_PATH||path.join(os.tmpdir(),'discovery-'+process.pid);
-const server=http.createServer((req,res)=>{try{let p=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/^\//,'')||'index.html';if(p.split('/').includes('..'))throw Error('path');if(p.endsWith('/'))p+='index.html';res.setHeader('Content-Type',({html:'text/html; charset=utf-8',css:'text/css',js:'text/javascript',jpg:'image/jpeg',png:'image/png',webp:'image/webp'})[p.split('.').pop()]||'application/octet-stream');const body=fs.readFileSync(root+'/'+p);if(p.startsWith('assets/catalog-thumbnails/'))setTimeout(()=>res.end(body),350);else res.end(body)}catch{res.statusCode=404;res.end('missing')}});
+let releaseFinder;
+const finderGate = new Promise(resolve => { releaseFinder = resolve; });
+const coldThumbnails = new Set();
+let checkingColdLoad = true;
+const server = http.createServer(async (req, res) => {
+  try {
+    let p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname).replace(/^\//, '') || 'index.html';
+    if (p.split('/').includes('..')) throw Error('path');
+    if (p.endsWith('/')) p += 'index.html';
+    res.setHeader('Content-Type', ({html:'text/html; charset=utf-8',css:'text/css',js:'text/javascript',jpg:'image/jpeg',png:'image/png',webp:'image/webp'})[p.split('.').pop()] || 'application/octet-stream');
+    const body = fs.readFileSync(root + '/' + p);
+    if (checkingColdLoad && p === 'assets/js/product-finder.js') await finderGate;
+    if (p.startsWith('assets/catalog-thumbnails/')) {
+      if (checkingColdLoad) coldThumbnails.add(p);
+      await delay(350);
+    }
+    res.end(body);
+  } catch {
+    res.statusCode = 404;
+    res.end('missing');
+  }
+});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const port=await reservePort();const browser=spawn(browserPath,['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--remote-allow-origins=*','--remote-debugging-port='+port,'--user-data-dir='+browserProfile,'about:blank'],{stdio:'ignore',windowsHide:true});let client;const checks=[];const verify=(value,message)=>{if(!value)throw Error(message)};
 try{const target=await waitForDebugTarget(port);client=new DevToolsClient(target.webSocketDebuggerUrl);await client.connect();await client.send('Page.enable');
+const coldUrl = 'http://127.0.0.1:' + server.address().port + '/products.html?category=valves-strainers';
+const directory = productIndexPages.find(entry => entry.locale === 'en');
+const valveFamilies = directory.browseGroups.find(group => group.id === 'valves-strainers').families.map(family => family.id);
+const expected = directory.families.filter(family => valveFamilies.includes(family.id))
+  .flatMap(family => family.products).slice(0, pageSize).map(product => product.image);
+await client.send('Network.enable');
+await client.send('Network.setCacheDisabled', {cacheDisabled: true});
+await client.send('Page.navigate', {url: coldUrl});
+try {
+  for (let attempt = 0; attempt < 100; attempt++) {
+    if (await evaluate(client, "!!document.querySelector('.catalog-footer')")) break;
+    await delay(50);
+  }
+  const preview = await evaluate(client, `[...document.querySelectorAll('#product-results .product-card')]
+    .filter(card => card.checkVisibility({opacityProperty: true, visibilityProperty: true}))
+    .map(card => card.querySelector('img')?.getAttribute('src'))`);
+  assert.deepEqual(preview, expected, 'With the finder script pending, the visible cards must be the first valve page');
+} finally {
+  releaseFinder();
+}
+let coldReady = false;
+for (let attempt = 0; attempt < 100; attempt++) {
+  coldReady = await evaluate(client, `document.querySelector('.finder-controls')?.hidden === false &&
+    document.querySelectorAll('#product-results img').length === ${expected.length} &&
+    [...document.querySelectorAll('#product-results img')].every(img => img.complete && img.naturalWidth > 0)`);
+  if (coldReady) break;
+  await delay(50);
+}
+assert.ok(coldReady, 'First valve page thumbnails did not finish loading');
+assert.deepEqual([...coldThumbnails].sort(), [...new Set(expected)].sort(), 'Cold valve navigation requested the wrong thumbnails');
+checkingColdLoad = false;
+await client.send('Network.setCacheDisabled', {cacheDisabled: false});
+checks.push({scenario:'cold valve directory with delayed finder', thumbnails:coldThumbnails.size, status:'PASS'});
 for(const protocol of ['file','http'])for(const file of ['products.html','ar/products.html'])for(const width of [1440,390]){
  await client.send('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile:false});
  const base=protocol==='file'?pathToFileURL(root+'/'+file).href:'http://127.0.0.1:'+server.address().port+'/'+file;

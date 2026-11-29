@@ -194,6 +194,16 @@ DESCRIPTORS = {
 }
 
 NAME_OVERRIDES = {
+    # The original catalog photographs support these forms. Factory drawings
+    # or samples are still needed to establish the installed flow direction.
+    "黄铜三接口消防接合器": {
+        "en": "Three-Branch NH Connection",
+        "ar": "وصلة NH بثلاثة فروع",
+    },
+    "红色双手轮法兰消防分水器": {
+        "en": "Flanged Twin-Valve Manifold",
+        "ar": "مشعب بقاعدة فلنجية وصمامين",
+    },
     "银色水带接头黄铜消防阀": {
         "en": "Brass-Finish Fire Hose Valve with Silver-Finish Hose Tail",
         "ar": "صمام خرطوم حريق بتشطيب نحاسي ونهاية خرطوم فضية",
@@ -360,6 +370,10 @@ def main() -> None:
             if not details:
                 details = [re.sub(r"^QG/MS-", "", str(record["models"])) + ": connection or dimensions to be confirmed"]
             key = f"p{page:02d}-{index:02d}"
+            if key == "p19-05":
+                # Printed page 14, bottom table. Both outlets have a diameter
+                # symbol with no unit. UF-033 also appears in the table above.
+                details = ["UF-033: inlet 1 in; outlet 15.6φ", "UF-034: inlet 3/4; outlet 15.6φ"]
             source_image = Path(record["output"])
             relative_image = Path("products") / folder / series_id / f"{key}.webp"
             destination = PROJECT / relative_image

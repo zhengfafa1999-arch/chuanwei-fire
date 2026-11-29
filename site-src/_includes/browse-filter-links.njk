@@ -1,0 +1,4 @@
+<nav class="browse-filters" data-browse-family="{{ filterGroup.familyId }}" aria-label="{{ filterGroup.label }}"{% if directoryFilters %} hidden{% endif %}>
+  <strong>{{ filterGroup.label }}</strong>
+  {% for link in filterGroup.links %}<a href="{{ link.href }}" data-browse-filter="{{ link.id }}"{% if not directoryFilters and not link.id %} aria-current="true"{% endif %}>{{ link.name }}</a>{% endfor %}
+</nav>

@@ -934,8 +934,8 @@
           "key": "p15-04",
           "sourceName": "红色双手轮法兰消防分水器",
           "name": {
-            "en": "Red Twin-Handwheel Flanged Two-Way Fire Hose Distributor",
-            "ar": "موزع خرطوم حريق ثنائي الاتجاه أحمر بعجلتي تشغيل فلنجي"
+            "en": "Flanged Twin-Valve Manifold",
+            "ar": "مشعب بقاعدة فلنجية وصمامين"
           },
           "sourceReferences": "RHS-010",
           "sourceOptions": [
@@ -1328,8 +1328,8 @@
           "key": "p19-04",
           "sourceName": "黄铜三接口消防接合器",
           "name": {
-            "en": "Brass-Finish Three-Connection Fire Department Connection",
-            "ar": "وصلة تزويد نظام الحريق بالمياه بتشطيب نحاسي ثلاثي التوصيل"
+            "en": "Three-Branch NH Connection",
+            "ar": "وصلة NH بثلاثة فروع"
           },
           "sourceReferences": "UF-033",
           "sourceOptions": [
@@ -1351,8 +1351,8 @@
           },
           "sourceReferences": "UF-033 / UF-034",
           "sourceOptions": [
-            "UF-033: inlet 1 in; outlet 15.6 mm",
-            "UF-034: inlet 3/4; outlet 15.6 mm"
+            "UF-033: inlet 1 in; outlet 15.6φ",
+            "UF-034: inlet 3/4; outlet 15.6φ"
           ],
           "image": "products/消防水枪/catalog-nozzles-inductors-connections-page-19/p19-05.webp",
           "imageDimensions": {

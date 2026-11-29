@@ -6,6 +6,38 @@ import { createSeoMetadata } from "./seo.js";
 import { createSiteNavigation } from "./navigation.js";
 import { listingInquiryDrafts } from "../lib/inquiry.js";
 import { PRODUCT_BROWSE_GROUPS } from './productBrowseGroups.js';
+import { BROWSE_FILTERS, browseFiltersForProduct } from './productBrowseFilters.js';
+import { browseFilterLinks } from '../lib/browse-filter-links.js';
+
+// These selectors let the browser paint the requested first page while the
+// full directory and its search script are still downloading.
+const pageSize = 12;
+function firstPageSelectors(families) {
+  let remaining = pageSize;
+  const selectors = [];
+  for (const family of families) {
+    const count = Math.min(remaining, flatProducts(family).length);
+    if (count) {
+      selectors.push(`#${family.id}`, `#${family.id} .product-card:nth-child(-n+${count})`);
+      remaining -= count;
+    }
+    if (!remaining) break;
+  }
+  return selectors.join(',');
+}
+const firstPages = Object.fromEntries([
+  ['', firstPageSelectors(PRODUCT_FAMILIES)],
+  ...PRODUCT_FAMILIES.map(family => [family.id, firstPageSelectors([family])]),
+  ...PRODUCT_BROWSE_GROUPS.map(group => [group.id, firstPageSelectors(PRODUCT_FAMILIES.filter(family => group.families.includes(family)))])
+]);
+for (const { familyId, id } of BROWSE_FILTERS) {
+  const family = PRODUCT_FAMILIES.find(item => item.id === familyId);
+  const positions = flatProducts(family).flatMap((product, index) =>
+    browseFiltersForProduct(familyId, product).includes(id) ? [`:nth-child(${index + 1})`] : []
+  ).slice(0, pageSize);
+  if (!positions.length) throw new Error(`Empty product filter: ${familyId}/${id}`);
+  firstPages[`${familyId}:${id}`] = `#${familyId},#${familyId} .product-card:is(${positions.join(',')})`;
+}
 
 export default SUPPORTED_LOCALES.map((locale) => {
   const copy = DIRECTORY_COPY[locale];
@@ -17,6 +49,9 @@ export default SUPPORTED_LOCALES.map((locale) => {
     locale,
     copy,
     route,
+    pageSize,
+    firstPages,
+    filterGroups: PRODUCT_FAMILIES.map(family => browseFilterLinks(family.id, locale, route.productsHref)).filter(Boolean),
     ...listingInquiryDrafts(copy.directoryEyebrow, route.canonical, locale),
     navigation: createSiteNavigation("products", locale, route.outputPath),
     seoTitle,

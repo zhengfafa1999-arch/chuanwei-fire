@@ -16,12 +16,37 @@ eleventyExcludeFromCollections: true
   <link rel="icon" href="{{ entry.route.assetPrefix }}favicon.ico">
   <link rel="stylesheet" href="{{ entry.route.assetPrefix }}css/catalog-pages.css">
   <link rel="stylesheet" href="{{ entry.route.assetPrefix }}css/site-navigation.css">
+  <style id="finder-preview"></style>
+  <script>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const explicit = ['category', 'q', 'page', 'type'].some(key => params.has(key));
+      let saved = {};
+      if (!explicit) {
+        try { saved = JSON.parse(sessionStorage.getItem('product-finder:' + location.pathname)) || {}; } catch {}
+      }
+      const category = (explicit ? params.get('category') : saved.category) || '';
+      const type = explicit ? params.get('type') : saved.type;
+      const query = explicit ? params.get('q') : saved.q;
+      const page = explicit ? params.get('page') : saved.page;
+      const firstPages = {{ entry.firstPages | dump | safe }};
+      const key = type && Object.hasOwn(firstPages, category + ':' + type) ? category + ':' + type : category;
+      const preview = !query && Number(page || 1) === 1 && Object.hasOwn(firstPages, key)
+        ? firstPages[key] : '';
+      const hidden = preview
+        ? '#product-results :is(.finder-family,.product-card):not(:is(' + preview + '))'
+        : '#product-results .finder-family';
+      document.getElementById('finder-preview').textContent = hidden + '{display:none}';
+    })();
+  </script>
+  <script defer src="{{ entry.route.assetPrefix }}assets/js/product-finder.js" onload="document.getElementById('finder-preview')?.remove()" onerror="document.getElementById('finder-preview')?.remove()"></script>
+  <script defer src="{{ entry.route.assetPrefix }}assets/js/site-navigation.js"></script>
 </head>
 <body data-site-language="{{ entry.copy.lang }}" data-site-route-id="{{ entry.routeId or 'products' }}">
 {% include "site-header.njk" %}
   <main>
     <section class="catalog-hero"><div class="catalog-shell"><p class="catalog-eyebrow">{{ entry.copy.directoryEyebrow }}</p><h1>{{ entry.copy.directoryTitle }}</h1><p>{{ entry.copy.directoryLead }}</p></div></section>
-    <section class="catalog-section" data-product-finder><div class="catalog-shell">
+    <section class="catalog-section" data-product-finder data-page-size="{{ entry.pageSize }}"><div class="catalog-shell">
       <div class="finder-controls" hidden>
         <label for="product-search">{% if entry.locale == 'ar' %}البحث بالاسم أو الموديل أو المقاس{% else %}Search by name, model or size{% endif %}</label>
         <input id="product-search" type="search" autocomplete="off" aria-controls="product-results">
@@ -31,6 +56,7 @@ eleventyExcludeFromCollections: true
         <p data-finder-count role="status" aria-live="polite"></p>
         <p class="finder-help">{% if entry.locale == 'ar' %}يشمل البحث الموديلات والمقاسات المدرجة داخل صفحات المنتجات. راجع جدول الموديلات للتكوين المطلوب؛ تُظهر الصور العينة الموصوفة.{% else %}Search includes models and sizes listed on product pages. Check the model table for your required configuration; photos show the labeled sample.{% endif %}</p>
       </div>
+      {% set directoryFilters = true %}{% for filterGroup in entry.filterGroups %}{% include "browse-filter-links.njk" %}{% endfor %}
       <nav class="finder-shortcuts" aria-label="{{ entry.copy.products }}">{% for group in entry.browseGroups %}<a href="#{{ group.id }}">{{ group.name }}</a>{% endfor %}</nav>
       {% for group in entry.browseGroups %}{% if group.families.length > 1 %}<span id="{{ group.id }}" class="finder-group-anchor" aria-hidden="true"></span>{% endif %}{% endfor %}
       <nav class="finder-pagination" data-finder-pagination hidden aria-label="{% if entry.locale == 'ar' %}صفحات المنتجات{% else %}Product pages{% endif %}"><button type="button" data-page-prev>{% if entry.locale == 'ar' %}السابق{% else %}Previous{% endif %}</button><span data-page-label role="status" aria-live="polite"></span><button type="button" data-page-next>{% if entry.locale == 'ar' %}التالي{% else %}Next{% endif %}</button></nav>
@@ -44,7 +70,5 @@ eleventyExcludeFromCollections: true
 {% include "listing-inquiry.njk" %}
   </main>
   <footer class="catalog-footer"><div class="catalog-shell"><span>© 2026 CHUANWEI FIRE</span><a href="{{ entry.route.homeHref }}">{{ entry.copy.home }}</a></div></footer>
-  <script src="{{ entry.route.assetPrefix }}assets/js/site-navigation.js"></script>
-  <script src="{{ entry.route.assetPrefix }}assets/js/product-finder.js?v=20261009-1"></script>
 </body>
 </html>
