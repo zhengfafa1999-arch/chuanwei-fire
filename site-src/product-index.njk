@@ -16,6 +16,7 @@ eleventyExcludeFromCollections: true
   <link rel="icon" href="{{ entry.route.assetPrefix }}favicon.ico">
   <link rel="stylesheet" href="{{ entry.route.assetPrefix }}css/catalog-pages.css">
   <link rel="stylesheet" href="{{ entry.route.assetPrefix }}css/site-navigation.css">
+  <link rel="stylesheet" href="{{ entry.route.assetPrefix }}css/navigation-hero.css">
   <style id="finder-preview"></style>
   <script>
     (() => {
@@ -45,7 +46,14 @@ eleventyExcludeFromCollections: true
 <body data-site-language="{{ entry.copy.lang }}" data-site-route-id="{{ entry.routeId or 'products' }}">
 {% include "site-header.njk" %}
   <main>
-    <section class="catalog-hero"><div class="catalog-shell"><p class="catalog-eyebrow">{{ entry.copy.directoryEyebrow }}</p><h1>{{ entry.copy.directoryTitle }}</h1><p>{{ entry.copy.directoryLead }}</p></div></section>
+    <section class="catalog-hero navigation-hero">
+      <img class="navigation-hero__image" src="{{ entry.route.assetPrefix }}assets/home/nav-products.webp" alt="" fetchpriority="high">
+      <div class="catalog-shell navigation-hero__copy">
+        <p class="catalog-eyebrow">{{ entry.copy.directoryEyebrow }}</p>
+        <h1>{{ entry.copy.directoryTitle }}</h1>
+        <p>{{ entry.copy.directoryLead }}</p>
+      </div>
+    </section>
     <section class="catalog-section" data-product-finder data-page-size="{{ entry.pageSize }}"><div class="catalog-shell">
       <div class="finder-controls" hidden>
         <label for="product-search">{% if entry.locale == 'ar' %}البحث بالاسم أو الموديل أو المقاس{% else %}Search by name, model or size{% endif %}</label>

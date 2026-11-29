@@ -13,13 +13,22 @@ eleventyExcludeFromCollections: true
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 {% seoTags entry.seo %}
   <link rel="icon" href="{{ entry.route.assetPrefix }}favicon.ico"><link rel="stylesheet" href="{{ entry.route.assetPrefix }}css/public-pages.css"><link rel="stylesheet" href="{{ entry.route.assetPrefix }}css/site-navigation.css">
+  <link rel="stylesheet" href="{{ entry.route.assetPrefix }}css/navigation-hero.css">
 {% if entry.patents %}<link rel="stylesheet" href="{{ entry.route.assetPrefix }}css/qualification-documents.css">{% endif %}
 {% if entry.facilities %}<link rel="stylesheet" href="{{ entry.route.assetPrefix }}css/about-facilities.css?v=20261129">{% endif %}
 </head>
 <body data-site-language="{{ entry.copy.lang }}" data-site-route-id="{{ entry.routeId }}">
   <a class="skip-link" href="#main">{{ entry.copy.skip }}</a>
 {% include "site-header.njk" %}
-  <main id="main"><section class="page-hero"><div class="container"><p class="eyebrow">{{ entry.copy.eyebrow }}</p><h1>{{ entry.copy.heroTitle }}</h1><p>{{ entry.copy.heroLead }}</p></div></section>
+  <main id="main">
+    <section class="page-hero navigation-hero">
+      <img class="navigation-hero__image" src="{{ entry.route.assetPrefix }}assets/home/nav-{{ 'files' if entry.pageType == 'downloads' else entry.pageType }}.webp" alt="" fetchpriority="high">
+      <div class="container navigation-hero__copy">
+        <p class="eyebrow">{{ entry.copy.eyebrow }}</p>
+        <h1>{{ entry.copy.heroTitle }}</h1>
+        <p>{{ entry.copy.heroLead }}</p>
+      </div>
+    </section>
 {% if entry.pageType == 'about' %}
     <section class="section"><div class="container about-intro"><div class="content"><h2>{{ entry.copy.introTitle }}</h2>{% for paragraph in entry.copy.intro %}<p>{{ paragraph }}</p>{% endfor %}</div><div class="feature-grid">{% for feature in entry.copy.features %}<div class="feature"><strong>{{ feature[0] }}</strong><span>{{ feature[1] }}</span></div>{% endfor %}</div></div></section>
 {% include "about-facilities.njk" %}

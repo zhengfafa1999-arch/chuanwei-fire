@@ -1,0 +1,122 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: clamp(520px, 40vw, 690px);
+  padding-block: clamp(48px, 5vw, 80px);
+  background: #0b2031;
+  color: white;
+}
+
+.hero-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+
+.hero-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 69% center;
+}
+
+.hero-art::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(90deg, rgb(5 21 34 / 91%), rgb(5 21 34 / 76%) 31%, rgb(5 21 34 / 42%) 47%, transparent 65%);
+}
+
+.hero-grid {
+  display: grid;
+  gap: 35px;
+  grid-template-columns: minmax(0, min(51%, 600px));
+  justify-content: left;
+}
+
+.hero h1 {
+  margin: 0 0 18px;
+  font-size: clamp(42px, 4.8vw, 70px);
+  line-height: 1.03;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.hero .lead {
+  max-width: 52ch;
+  margin: 0 0 24px;
+  color: #e5ebef;
+  font-size: 17px;
+}
+
+.proof {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 500px;
+  border-top: 1px solid rgb(255 255 255 / 30%);
+  padding-top: 16px;
+}
+
+.proof > div {
+  padding-inline-end: 12px;
+}
+
+.proof strong {
+  display: block;
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.proof small {
+  display: block;
+  margin-top: 5px;
+  color: #d9e3eb;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+@media (max-width: 780px) {
+  .hero {
+    min-height: 0;
+    padding: 0 0 28px;
+  }
+
+  .hero-art {
+    position: relative;
+    height: clamp(170px, 48vw, 320px);
+  }
+
+  .hero-art img {
+    object-position: right center;
+  }
+
+  .hero-art::after {
+    background: linear-gradient(to bottom, transparent 77%, #0b2031);
+  }
+
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding-top: 12px;
+  }
+
+  .hero h1 {
+    font-size: clamp(36px, 8.6vw, 52px);
+    margin-bottom: 12px;
+  }
+
+  .hero .lead {
+    margin-bottom: 18px;
+    font-size: 15px;
+  }
+
+  .hero .actions {
+    gap: 8px;
+  }
+
+  .hero .actions .btn {
+    padding-inline: 13px;
+  }
+}
