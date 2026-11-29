@@ -7,10 +7,11 @@ const text = {
     introTitle: 'Fire protection products, from selection to order preparation.',
     intro: ["Based in Nan'an, Quanzhou, Fujian, China, we manufacture and supply sprinklers, valves, hose reels and hydrant-system components for distributors, trading companies and private-label buyers.", 'Our production facilities were established in 2017 and cover 5,000 m², with CNC equipment for component machining.'],
     productsTitle: 'Our product range', productsLead: 'Browse the family you need to compare models, connections and specifications.',
+    productionTitle: 'Production and storage',
     galleryTitle: 'Inside our facilities', galleryLead: 'Product showrooms, office, production workshops and storage areas.',
     groups: ['Product showrooms', 'Office', 'Production workshops', 'Warehouses'],
-    groupDescriptions: ['Hydrants, valves, sprinklers and hose-reel samples on display.', 'Office space for day-to-day product and order coordination.', 'Workshop views showing components, work areas and products in production.', 'Storage areas showing wooden crates and wrapped products. Packing is selected by product and order.'],
-    captions: ['Hydrant and valve display', 'Sprinkler, valve and hose-reel display', 'Office working area', 'Wooden-crate storage area', 'Production workshop overview', 'Component processing area', 'Workshop with products in production', 'Wrapped-product storage area'],
+    groupDescriptions: ['Hydrants, valves, sprinklers and hose-reel samples on display.', 'Office space for day-to-day product and order coordination.', 'Workshop views showing components, work areas and products in production.', 'Wrapped products in the storage area. Packing is selected by product and order.'],
+    captions: ['Hydrant and valve display', 'Sprinkler, valve and hose-reel display', 'Office working area', 'Production workshop overview', 'Component processing area', 'Workshop with products in production', 'Wrapped-product storage area'],
     openPhoto: 'Open full photograph',
     capabilitiesTitle: 'Manufacturing and order preparation', capabilitiesLead: 'Machining, batch production and storage support the selected product configuration.',
     oemTitle: 'OEM options for your product range', oemBody: 'Discuss product markings, nameplates, packaging labels, finishes and accessory combinations. For thread, flange or grooved connections, send a drawing, sample or technical schedule so we can check the required fit.',
@@ -24,10 +25,11 @@ const text = {
     introTitle: 'منتجات مكافحة الحريق، من الاختيار إلى تجهيز الطلب.',
     intro: ['نعمل من نانآن، تشيوانتشو، فوجيان في الصين، ونصنّع ونورّد الرشاشات والصمامات وبكرات الخراطيم ومكونات أنظمة صنابير الحريق للموزعين والشركات التجارية وعملاء العلامة الخاصة.', 'أُنشئت مرافق الإنتاج في 2017 وتبلغ مساحتها 5,000 m²، مع معدات CNC لتشغيل المكونات.'],
     productsTitle: 'مجموعة منتجاتنا', productsLead: 'استعرض الفئة المطلوبة لمقارنة الموديلات والتوصيلات والمواصفات.',
+    productionTitle: 'الإنتاج والتخزين',
     galleryTitle: 'داخل مرافقنا', galleryLead: 'معارض المنتجات والمكتب وورش الإنتاج ومناطق التخزين.',
     groups: ['معارض المنتجات', 'المكتب', 'ورش الإنتاج', 'المستودعات'],
-    groupDescriptions: ['نماذج معروضة من صنابير الحريق والصمامات والرشاشات وبكرات الخراطيم.', 'مساحة المكتب لتنسيق المنتجات والطلبات اليومية.', 'صور للورش تُظهر المكونات ومناطق العمل والمنتجات أثناء الإنتاج.', 'مناطق تخزين الصناديق الخشبية والمنتجات المغلفة. تُحدد العبوة حسب المنتج والطلب.'],
-    captions: ['عرض صنابير الحريق والصمامات', 'عرض الرشاشات والصمامات وبكرات الخراطيم', 'مساحة العمل بالمكتب', 'منطقة تخزين الصناديق الخشبية', 'منظر عام لورشة الإنتاج', 'منطقة تشغيل المكونات', 'ورشة ومنتجات أثناء الإنتاج', 'منطقة تخزين المنتجات المغلفة'],
+    groupDescriptions: ['نماذج معروضة من صنابير الحريق والصمامات والرشاشات وبكرات الخراطيم.', 'مساحة المكتب لتنسيق المنتجات والطلبات اليومية.', 'صور للورش تُظهر المكونات ومناطق العمل والمنتجات أثناء الإنتاج.', 'منتجات مغلّفة في منطقة التخزين. تُختار العبوة وفقاً للمنتج والطلب.'],
+    captions: ['عرض صنابير الحريق والصمامات', 'عرض الرشاشات والصمامات وبكرات الخراطيم', 'مساحة العمل بالمكتب', 'منظر عام لورشة الإنتاج', 'منطقة تشغيل المكونات', 'ورشة ومنتجات أثناء الإنتاج', 'منطقة تخزين المنتجات المغلفة'],
     openPhoto: 'فتح الصورة كاملة',
     capabilitiesTitle: 'التصنيع وتجهيز الطلبات', capabilitiesLead: 'يدعم التشغيل والإنتاج المجمع والتخزين تكوين المنتج المطلوب.',
     oemTitle: 'خيارات OEM لمجموعة منتجاتك', oemBody: 'ناقش وسم المنتجات ولوحات البيانات وملصقات العبوات والتشطيبات وتركيبات الملحقات. أرسل رسماً أو عينة أو جدولاً فنياً لمراجعة متطلبات اللولب أو الفلنجة أو الطرف المحزّز والتوافق المطلوب.',
@@ -38,8 +40,14 @@ const text = {
   }
 };
 
-const photos = ['showroom-hydrants', 'showroom-range', 'office', 'warehouse-crates', 'workshop-overview', 'workshop-components', 'workshop-production', 'warehouse-products'];
-const groups = [[0, 1], [2], [4, 5, 6], [3, 7]];
+const photos = ['showroom-hydrants', 'showroom-range', 'office', 'workshop-overview', 'workshop-components', 'workshop-production', 'warehouse-products'];
+const groups = [[0, 1], [2], [3, 4, 5], [6]];
+const productionPhotos = [
+  { id: 'valve-body-machining', en: 'Machining a valve body', ar: 'تشغيل جسم صمام' },
+  { id: 'hydrant-production', en: 'Hydrant valves in batch production', ar: 'إنتاج محابس الحريق على دفعات' },
+  { id: 'sprinkler-workstation', en: 'Fire sprinkler production station', ar: 'محطة إنتاج رشاشات الحريق' },
+  { id: 'wooden-crate-storage', en: 'Wooden crates in the warehouse', ar: 'صناديق خشبية في المستودع' }
+];
 
 export function aboutContent(locale, route) {
   const copy = text[locale];
@@ -47,6 +55,10 @@ export function aboutContent(locale, route) {
   const body = locale === 'ar' ? 'مرحباً، أود الاستفسار عن منتجات مكافحة الحريق.\nالمنتج / الموديل:\nالكمية:\nالوجهة:' : 'Hello, I would like to enquire about your fire protection products.\nProduct / model:\nQuantity:\nDestination:';
   return {
     copy,
+    productionPhotos: productionPhotos.map(item => {
+      const path = `${route.assetPrefix}assets/about/production-20261129/${item.id}`;
+      return { id: item.id, caption: item[locale], image: `${path}-640.webp`, full: `${path}-1600.webp`, height: 900 };
+    }),
     families: PRODUCT_FAMILIES.map(family => ({ id: family.routeId, name: family.name[locale], href: resolveSiteRoute(family.routeId, locale, route.outputPath).href })),
     groups: groups.map((indices, index) => ({title: copy.groups[index], description: copy.groupDescriptions[index], photos: indices.map(photo)})),
     whatsappHref: `https://wa.me/8617326528368?text=${encodeURIComponent(body)}`,

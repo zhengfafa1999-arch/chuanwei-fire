@@ -11,6 +11,7 @@
 .facility-photo-grid figure{min-width:0;margin:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
 .facility-photo-link{display:block;position:relative;background:#eef1f3}
 .facility-photograph{width:100%;height:auto;object-fit:contain;filter:brightness(1.06)}
+#production-and-storage .facility-photograph{filter:none}
 .facility-photo-brand{position:absolute;inset-inline:0;bottom:0;display:block;padding:5px 10px;background:rgba(6,27,45,.72);color:#fff;font:10px/1.4 Arial,sans-serif;text-align:end;pointer-events:none}
 .facility-photo-grid figcaption{padding:15px 18px;color:var(--navy);font-size:14px;font-weight:700}
 .facility-photo-grid figcaption .more{display:block;min-height:44px;margin:6px 0 0;padding-top:10px}
