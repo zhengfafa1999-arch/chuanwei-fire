@@ -21,6 +21,40 @@ function visibleCatalogDetails(item) {
   return [...new Set(item.sourceOptions.map(option => option.replace(/^[^:]+:\s*/, "").trim()).filter(option => option !== 'connection to be confirmed'))].join(" · ");
 }
 
+function applyFireConnectionTable(product, series) {
+  // Quanguan catalog, printed p. 08. Keep its model-to-port pairings, but
+  // its inlet/outlet headings are not verified by a model-specific flow drawing.
+  product.models = series.items.flatMap(item => item.sourceOptions.map(option => {
+    const match = /^(UF-\d+): inlet (.+); outlet (.+)$/.exec(option);
+    if (!match) throw new Error(`Unexpected fire connection specification: ${option}`);
+    const [, model, connectionA, connectionB] = match;
+    return { configuration: item.key, model: `QG/MS-${model}`, connectionA, connectionB };
+  }));
+  product.modelColumns = [
+    { field: "model", label: "modelReference", technical: true },
+    { field: "connectionA", label: "connectionA", technical: true },
+    { field: "connectionB", label: "connectionB", technical: true }
+  ];
+  Object.assign(product.copy.en, {
+    lead: "Compare eight UF models by connection size and thread. UF-020 has a 4 in NPT connection and UF-022 has a 4 in BSP connection. Both list a 2.5 in BS336 connection.",
+    modelsTitle: "UF models and connection sizes",
+    modelsBody: "Confirm which port connects to the fire-service hose and which connects to the building system using the drawing for your exact UF model.",
+    modelReference: "Model reference", connectionA: "Connection A", connectionB: "Connection B",
+    modelsNote: "UF-026 lists 4 in BSP for both connections. Verify both sizes on the model drawing before ordering."
+  });
+  Object.assign(product.copy.ar, {
+    lead: "قارن ثمانية طرازات من سلسلة UF حسب مقاس الوصلة ونوع السن. للطراز UF-020 وصلة بمقاس 4 بوصات بسن NPT، وللطراز UF-022 وصلة بمقاس 4 بوصات بسن BSP. ويورد الكتالوج لكليهما وصلة BS336 بمقاس 2.5 بوصة.",
+    modelsTitle: "طرازات UF ومقاسات الوصلات",
+    modelsBody: "راجع رسم طراز UF المطلوب لتحديد منفذ توصيل خرطوم الإطفاء ومنفذ التوصيل بشبكة المبنى.",
+    modelReference: "رقم الطراز", connectionA: "الوصلة أ", connectionB: "الوصلة ب",
+    modelsNote: "يرد للطراز UF-026 مقاس 4 بوصات بسن BSP لكلتا الوصلتين. تحقّق من المقاسين في رسم الطراز قبل الطلب."
+  });
+  product.validation.requiredTechnicalValues = [...new Set(product.models.flatMap(
+    row => [row.model, row.connectionA, row.connectionB]
+  ))];
+  return product;
+}
+
 function copyFor(series, locale) {
   const arabic = locale === "ar";
   const count = series.items.length;
@@ -161,7 +195,7 @@ function createProduct(series) {
   const title = series.title.en;
   const whatsapp = new URL("https://wa.me/8617326528368");
   whatsapp.searchParams.set("text", `Hello, I need a quotation for ${title}. Configuration: [details], size/connection: [details], material: [material], working pressure: [pressure], quantity: [quantity], destination: [country].`);
-  return {
+  const product = {
     id: series.id,
     routeId: series.routeId,
     familyId: series.familyId,
@@ -212,6 +246,7 @@ function createProduct(series) {
     },
     copy: { en: copyFor(series, "en"), ar: copyFor(series, "ar") }
   };
+  return series.id === 'catalog-twin-outlet-fire-connections-page-13' ? applyFireConnectionTable(product, series) : product;
 }
 
 export const catalogExpansionProducts = source.series.map(createProduct);

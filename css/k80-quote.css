@@ -1,0 +1,22 @@
+.k80-quote {
+  min-width: 0;
+  margin: 20px 0;
+  padding: 12px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+}
+.k80-quote legend { padding-inline: 4px; font-weight: 700; }
+.k80-quote__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+  gap: 12px;
+}
+.k80-quote label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
+.k80-quote select {
+  width: 100%; min-height: 42px; padding: 6px 8px;
+  border: 1px solid #8d9aaa; border-radius: 4px;
+  background: #fff; color: inherit; font: inherit;
+}
+.k80-quote p { margin: 12px 0 0; font-size: 14px; color: var(--muted); }

@@ -23,7 +23,7 @@
         <div class="pdp-chips">
 {% for fact in entry.product.heroFacts %}          <span><bdi dir="ltr">{{ entry.text[fact] }}</bdi></span>
 {% endfor %}        </div>
-        <div class="pdp-actions">
+{% if entry.product.id == 'standard-response-fire-sprinkler' and entry.lang in ['en', 'ar'] %}{% include "product-series/k80-quote.njk" %}{% endif %}        <div class="pdp-actions">
           <a class="pdp-btn" href="{{ entry.product.inquiry.whatsapp }}" target="_blank" rel="noopener">{{ entry.text.askOnWhatsApp }}</a>
           <a class="pdp-btn pdp-btn--ghost" href="#models">{{ entry.text.availableModels }}</a>
         </div>

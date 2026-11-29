@@ -53,6 +53,9 @@
     title.textContent = selected.dataset.title;
     count.textContent = `${index + 1} / ${thumbs.length}`;
     thumbs.forEach((thumb, thumbIndex) => thumb.classList.toggle("active", thumbIndex === index));
+    if (selected.dataset.alarmPreview) {
+      gallery.dispatchEvent(new CustomEvent("alarm-model-preview", { detail: selected.dataset.alarmPreview }));
+    }
   };
 
   thumbs.forEach((thumb) => thumb.addEventListener("click", () => show(Number(thumb.dataset.galleryIndex))));

@@ -146,10 +146,10 @@ export const supplementCatalog = {
     'SUNPOOL-1.5-BSPP-16-黄铜旋转可调消防喷雾水枪', [row('material', 'Brass body', 'جسم من النحاس الأصفر'), row('thread', '1½ in BSPP (G) female parallel thread', 'سن داخلي متوازٍ 1½ in BSPP (G)'), row('orifice', '16 mm'), row('pressure', '100 psig / approx. 6.9 bar / 0.69 MPa(g)', '100 psig / نحو 6.9 bar / 0.69 MPa(g)'), row('maxInlet', '200 psig / approx. 13.8 bar / 1.38 MPa(g)', '200 psig / نحو 13.8 bar / 1.38 MPa(g)')], mating)],
   'catalog-twin-outlet-fire-connections-page-13': [
     config('fdc-nh', pair('Two-way fire department connection — NH/NST', 'مدخل ثنائي لفرق الإطفاء — NH/NST'),
-      pair('Dual-clapper configuration with female swivel inlets. Select the exact thread and system connection before ordering.', 'تكوين بصمامي رفرف مع مدخلين داخليين دوارين. حدد السن الدقيق وتوصيل النظام قبل الطلب.'),
+      pair('FDC-2W has two clappers, two female swivel fire-service hose inlets and a threaded system connection. These dimensions apply to FDC-2W only.', 'يحتوي FDC-2W على صمامي رفرف ومدخلين دوّارين بسن داخلي لخراطيم الإطفاء ووصلة ملولبة للشبكة. تخص هذه المقاسات طراز FDC-2W وحده.'),
       'FDC-2W-美式双口消防队进水口', [row('model', 'FDC-2W'), row('thread', '2 × 2½ in NH/NST female swivel inlets; 4 in NPT system connection', 'مدخلان داخليان دواران 2 × 2½ in NH/NST؛ توصيلة النظام 4 in NPT'), row('material', 'Cast copper-alloy body', 'جسم مصبوب من سبيكة نحاسية')], mating),
     config('fdc-bs', pair('Two-inlet fire service connection — BS 336', 'مدخلان لخدمة الإطفاء — BS 336'),
-      pair('Inlet designation and nominal flange size for this configuration only. Flange drilling is selected separately.', 'تسمية المدخل والمقاس الاسمي للفلنجة لهذا التكوين فقط. يحدد ثقب الفلنجة بشكل منفصل.'),
+      pair('GS-010 has two BS 336 fire-service hose inlets and a flanged system connection. Confirm the flange drilling for GS-010 when ordering.', 'يحتوي GS-010 على مدخلين من نوع BS 336 لخراطيم الإطفاء ووصلة فلنجية للشبكة. حدد ثقوب الفلنجة المطلوبة لطراز GS-010 عند الطلب.'),
       'QG-MS-GS-010-英式双口消防队进水口', [row('thread', '2 × 2½ in BS 336 inlets; 4 in nominal flange', 'مدخلان 2 × 2½ in BS 336؛ فلنجة اسمية 4 in'), row('mode', 'Handwheel-operated side valve; caps with chains', 'صمام جانبي يعمل بعجلة يدوية؛ أغطية بسلاسل')], mating)
   ],
   'catalog-hydrant-auxiliary-valves-page-14': [

@@ -103,14 +103,28 @@ function createWetAlarmPage(localeCode) {
     items: product.supplyScope.map((key, index) => ({ number: String(index + 1).padStart(2, "0"), text: copy.components[key] }))
   };
   page.modelColumns = [locale.labels.internationalConfiguration, locale.labels.nominalSize, locale.labels.maximumPressure, locale.labels.referenceHeight, locale.labels.design, locale.labels.factoryReference];
-  page.models = product.models.map((model) => ({ cells: [
-    { value: copy.modelConfigurations[model.connection] },
-    { value: `DN${model.dn} / ${model.inch} in`, dir: "ltr" },
-    { value: `${pressure} MPa`, dir: "ltr" },
-    { value: `${model.heightMm} mm`, dir: "ltr" },
-    { value: locale.values[model.design] },
-    { value: model.factoryReference, dir: "ltr" }
-  ] }));
+  page.models = product.models.map((model) => {
+    const size = `DN${model.dn} / ${model.inch} in`;
+    const configuration = `${size} · ${locale.values[model.connection]} · ${model.factoryReference}`;
+    const subject = `${copy.emailSubject} — ${model.factoryReference}`;
+    const body = [copy.emailSubject, configuration, page.route.canonical, "", copy.quoteRequirements].join("\n");
+    return {
+      cells: [
+        { value: copy.modelConfigurations[model.connection] },
+        { value: size, dir: "ltr" },
+        { value: `${pressure} MPa`, dir: "ltr" },
+        { value: `${model.heightMm} mm`, dir: "ltr" },
+        { value: locale.values[model.design] },
+        { value: model.factoryReference, dir: "ltr" }
+      ],
+      quote: {
+        reference: model.factoryReference,
+        configuration,
+        whatsapp: `${page.whatsAppHref.split("?")[0]}?text=${encodeURIComponent(body)}`,
+        email: `${page.emailHref.split("?")[0]}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+      }
+    };
+  });
   page.oemItems = product.oemCapabilities.map((key) => copy.oem[key]);
   page.ogImage = "https://chuanweifire.com/products/%E6%B6%88%E9%98%B2%E9%98%80/wet-alarm-check-valve-assemblies/dn150-flanged-wet-alarm-assembly-en.jpg";
   return page;

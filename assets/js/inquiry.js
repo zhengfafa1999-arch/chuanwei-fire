@@ -58,6 +58,7 @@
   const name = document.querySelector("main h1, h1")?.textContent.trim() || "CHUANWEI FIRE";
   const body = [copy.greeting, "", `${copy.product}: ${name}`, `${copy.page}: ${pageUrl}`, "", `${copy.details}:`].join("\n");
   document.querySelectorAll('a[href^="mailto:"]').forEach(link => {
+    if (link.getAttribute("data-model-draft") === "true") return;
     const address = link.getAttribute("href").slice(7).split("?")[0];
     link.href = mailHref(`${copy.subject}: ${name}`, body, address);
     if (link.closest("main")) link.textContent = copy.email;

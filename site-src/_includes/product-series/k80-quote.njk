@@ -1,0 +1,29 @@
+        <fieldset class="k80-quote" id="k80-quote" hidden
+          data-title="{{ entry.text.title }}" data-detail="{{ entry.text.draftDetail }}"
+          data-quantity="{{ entry.text.quantityLabel }}" data-destination="{{ entry.text.destinationLabel }}"
+          data-location="{{ entry.text.quoteLocation }}" data-reference="{{ entry.text.factoryModel }}">
+          <legend>{{ entry.text.chooseConfiguration }}</legend>
+          <div class="k80-quote__fields">
+            <label><span>{{ entry.text.orientation }}</span>
+              <select name="orientation">
+                <option value="">{{ entry.text.selectOption }}</option>
+{% for row in entry.product.models %}                <option value="{{ row.orientation }}" data-samples="{{ row.temperatureSamples | dump | escape }}" data-reference="{{ row.factoryModel }}">{{ entry.text[row.orientation] }}</option>
+{% endfor %}              </select>
+            </label>
+            <label><span>{{ entry.text.temperatureRating }}</span>
+              <select name="temperature" disabled>
+                <option value="">{{ entry.text.selectOption }}</option>
+{% for temperature in entry.product.source.userConfirmation.temperatureOptionsCelsius %}                <option value="{{ temperature }}">{{ temperature }}°C</option>
+{% endfor %}              </select>
+            </label>
+            <label><span>{{ entry.text.threadForm }}</span>
+              <select name="thread">
+                <option value="">{{ entry.text.selectOption }}</option>
+                <option value="BSPT">½″ BSPT</option>
+                <option value="NPT">½″ NPT</option>
+              </select>
+            </label>
+          </div>
+          <p>{{ entry.text.configurationNote }}</p>
+        </fieldset>
+        <script defer src="{{ entry.route.assetPrefix }}assets/js/k80-quote.js"></script>

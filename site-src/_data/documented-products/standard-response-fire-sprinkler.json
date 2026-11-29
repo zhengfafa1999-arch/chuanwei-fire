@@ -7,7 +7,8 @@
     "css/sprinkler-product.css",
     "css/sprinkler-product-gallery.css",
     "css/documented-product.css",
-    "css/site-navigation.css"
+    "css/site-navigation.css",
+    "css/k80-quote.css"
   ],
   "source": {
     "catalogVersion": "v11",
@@ -227,16 +228,19 @@
   "models": [
     {
       "orientation": "upright",
+      "temperatureSamples": {"57":"dsc_5863", "68":"dsc_5869", "79":"dsc_5837", "93":"dsc_5866", "141":"dsc_5827", "260":"dsc_5834"},
       "factoryModel": "T-ZSTZ 80-68°C Q5A",
       "kFactor": "K5.6 US / K80 metric"
     },
     {
       "orientation": "pendent",
+      "temperatureSamples": {"68":"dsc_5868"},
       "factoryModel": "T-ZSTX 80-68°C Q5A",
       "kFactor": "K5.6 US / K80 metric"
     },
     {
       "orientation": "horizontalSidewall",
+      "temperatureSamples": {"68":"dsc_5870", "182":"dsc_5832"},
       "factoryModel": "T-ZSTBS 80-68°C Q5A",
       "kFactor": "K5.6 US / K80 metric"
     }
@@ -282,12 +286,22 @@
     ]
   },
   "inquiry": {
-    "whatsapp": "https://wa.me/8617326528368?text=Hello%2C%20I%20need%20a%20quotation%20for%20Standard%20Response%20Fire%20Sprinklers.%20Orientation%3A%20%5Bupright%2Fpendent%2Fhorizontal%20sidewall%5D%2C%20thread%3A%20%5Brequirement%5D%2C%20finish%3A%20%5Brequirement%5D%2C%20quantity%3A%20%5Bpcs%5D%2C%20destination%3A%20%5Bcountry%5D.",
+    "specification": "K80 / DN15",
+    "draftFields": ["orientation", "temperatureRating", "threadForm", "draftDetail", "quantityLabel", "destinationLabel"],
+    "whatsapp": "https://wa.me/8617326528368",
     "email": "mailto:zhengcolin1@gmail.com?subject=Standard%20Response%20Fire%20Sprinkler%20Inquiry"
   },
   "copy": {
     "en": {
       "onThisPage": "On this page",
+      "chooseConfiguration": "Select your sprinkler for quotation",
+      "selectOption": "Select",
+      "temperatureRating": "Temperature",
+      "configurationNote": "Choose from the listed temperature options for each pictured assembly. Ask us for other configurations or thread requirements.",
+      "draftDetail": "Frame or finish requirements",
+      "quantityLabel": "Quantity",
+      "destinationLabel": "Destination",
+      "quoteLocation": "Product page",
       "title": "Standard Response Fire Sprinklers",
       "eyebrow": "K5.6 (K80 Metric) · 68°C",
       "lead": "DN15 standard-response automatic fire sprinklers with K5.6 (K80 metric), available in upright, pendent and horizontal sidewall configurations. The main gallery and model table show the 68°C red-bulb versions.",
@@ -364,6 +378,14 @@
     },
     "ar": {
       "onThisPage": "في هذه الصفحة",
+      "chooseConfiguration": "اختر مواصفات الرشاش لطلب عرض سعر",
+      "selectOption": "اختر",
+      "temperatureRating": "درجة الحرارة",
+      "configurationNote": "تتوفر في القائمة خيارات درجة الحرارة لكل منتج مصوّر. للاستفسار عن تكوينات أو أنواع قلاوظ أخرى، تواصل معنا.",
+      "draftDetail": "متطلبات مادة الإطار أو التشطيب",
+      "quantityLabel": "الكمية",
+      "destinationLabel": "الوجهة",
+      "quoteLocation": "صفحة المنتج",
       "title": "رشاشات الحريق ذات الاستجابة القياسية",
       "eyebrow": "K5.6 (K80 متري) · 68°C",
       "lead": "رشاشات حريق آلية DN15 ذات استجابة قياسية بمعامل K5.6 ‏(K80 متري)، متاحة بتكوين قائم أو معلق أو جانبي أفقي. يعرض المعرض الرئيسي وجدول الموديلات نسخ 68°C ذات العنصر الزجاجي الأحمر.",

@@ -41,6 +41,18 @@ const products = fs.readdirSync(sourceDirectory)
 export default products.flatMap(product => ["en", "ar"].map(locale => {
   const route = createProductPageRoute(product.routeId, locale);
   const text = { ...product.shared, ...requireCopy(product, locale) };
+  const localizedProduct = withInquiryDrafts(product, text.title, route.canonical, locale);
+  if (product.inquiry?.draftFields) {
+    const draft = [`${text.title} · ${product.inquiry.specification}`,
+      ...product.inquiry.draftFields.map(field => `${text[field]}:`),
+      `${text.quoteLocation}: ${route.canonical}`].join("\n");
+    const whatsapp = new URL(localizedProduct.inquiry.whatsapp);
+    whatsapp.searchParams.set('text', draft);
+    const email = new URL(localizedProduct.inquiry.email);
+    email.searchParams.set('body', draft);
+    localizedProduct.inquiry.whatsapp = whatsapp.href;
+    localizedProduct.inquiry.email = `mailto:${email.pathname}?${email.searchParams.toString().replaceAll('+', '%20')}`;
+  }
   const media = Object.fromEntries(Object.entries(product.media).map(([key, source]) => [
     key,
     versionedProductImage(source, path.posix.relative(path.posix.dirname(route.outputPath), source))
@@ -48,7 +60,7 @@ export default products.flatMap(product => ["en", "ar"].map(locale => {
   return {
     photos: productPhotos(product.routeId, locale, route.assetPrefix, product.photoSourceFiles),
     supplement: productSupplement(product.routeId, locale, route.assetPrefix),
-    product: withInquiryDrafts(product, text.title, route.canonical, locale),
+    product: localizedProduct,
     route,
     text,
     media,

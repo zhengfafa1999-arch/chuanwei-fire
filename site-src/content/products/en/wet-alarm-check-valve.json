@@ -46,6 +46,11 @@
   },
   "modelsEyebrow": "Available models",
   "modelsTitle": "Seven configurations for quotation",
+  "quoteColumn": "Request a quote",
+  "quoteWhatsApp": "WhatsApp",
+  "quoteEmail": "Email",
+  "selectedModel": "Selected configuration",
+  "quoteRequirements": "Connection standard or drawing:\nTrim requirements:\nQuantity (sets):\nDestination:",
   "modelsDescription": "International size and connection are the primary selection fields. ZSFZ codes are retained only as factory references. Reference height may vary with the approved trim arrangement.",
   "modelConfigurations": {
     "flanged": "Flanged Wet Alarm Check Valve Assembly",

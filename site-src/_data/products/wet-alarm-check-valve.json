@@ -64,6 +64,7 @@
     {
       "src": "products/消防阀/wet-alarm-check-valve-assemblies/dn150-flanged-wet-alarm-assembly-en.jpg",
       "configuration": "flanged",
+      "factoryReference": "ZSFZ150",
       "width": 1537,
       "height": 1023,
       "evidence": "realProductPhoto"
@@ -71,6 +72,7 @@
     {
       "src": "products/消防阀/wet-alarm-check-valve-assemblies/dn150-grooved-wet-alarm-assembly-en.jpg",
       "configuration": "grooved",
+      "factoryReference": "ZSFZ150(G)",
       "width": 1600,
       "height": 967,
       "evidence": "realProductPhoto"
