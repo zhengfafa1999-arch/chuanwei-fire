@@ -5,14 +5,16 @@ import { concealedSeries } from '../lib/concealed-series.js';
 import { largeKEsfrSeries } from '../lib/large-k-esfr-series.js';
 
 export const SITE_ORIGIN = "https://chuanweifire.com";
+// These locales are rendered by the original bilingual data templates.
 export const SUPPORTED_LOCALES = ["en", "ar"];
+export const FULL_SITE_LOCALES = [...SUPPORTED_LOCALES, "ru"];
 
 const published = (outputPath) => ({ outputPath, status: "published" });
 const fallback = (outputPath, fragment = "") => ({ outputPath, fragment, status: "fallback" });
 
 // The single registry for language counterparts. Fallbacks point to a real
 // localized catalog section until a dedicated translated page is published.
-export const SITE_ROUTES = {
+const sourceRoutes = {
   ...websiteBatchRoutes,
   ...Object.fromEntries([...concealedSeries, ...largeKEsfrSeries].map(item => [item.routeId, {
     kind: 'product', category: 'category:sprinklers', locales: {
@@ -21,11 +23,11 @@ export const SITE_ROUTES = {
     }
   }])),
   "product:grooved-osy-gate-valves": { kind: "product", category: "category:gate-valves", locales: { en: published("products/消防阀门/grooved-osy-gate-valves.html"), ar: published("ar/products/grooved-osy-gate-valves/index.html") } },
-  home: { kind: "core", locales: { en: published("index.html"), zh: published("zh/index.html"), ar: published("ar/index.html") } },
-  products: { kind: "core", locales: { en: published("products.html"), ar: published("ar/products.html") } },
+  home: { kind: "core", locales: { en: published("index.html"), zh: published("zh/index.html"), ar: published("ar/index.html"), ru: published("ru/index.html") } },
+  products: { kind: "core", locales: { en: published("products.html"), ar: published("ar/products.html"), ru: published("ru/products.html") } },
   about: { kind: "core", locales: { en: published("about.html"), ar: published("ar/about.html") } },
   downloads: { kind: "core", locales: { en: published("downloads.html"), ar: published("ar/downloads.html") } },
-  contact: { kind: "core", locales: { en: published("contact.html"), ar: published("ar/contact.html") } },
+  contact: { kind: "core", locales: { en: published("contact.html"), ar: published("ar/contact.html"), ru: published("ru/contact.html") } },
 
   "category:foam-nozzles": { kind: "category", locales: { en: published("products/foam-nozzles.html"), ar: published("ar/products/foam-nozzles/index.html") } },
   "category:sprinklers": { kind: "category", locales: { en: published("products/消防喷头.html"), ar: published("ar/products/sprinklers/index.html") } },
@@ -100,13 +102,21 @@ export const SITE_ROUTES = {
   "product:bs750-pillar-hydrant": { kind: "product", category: "category:outdoor-hydrants", locales: { en: published("products/室外消防栓/bs750-pillar-hydrant.html"), ar: published("ar/products/bs750-pillar-hydrant/index.html") } },
   "product:french-pattern-hydrant": { kind: "product", category: "category:outdoor-hydrants", locales: { en: published("products/室外消防栓/french-pattern-hydrant.html"), ar: published("ar/products/french-pattern-hydrant/index.html") } },
   "product:indonesian-pattern-hydrant": { kind: "product", category: "category:outdoor-hydrants", locales: { en: published("products/室外消防栓/indonesian-pattern-hydrant.html"), ar: published("ar/products/indonesian-pattern-hydrant/index.html") } },
-  "product:russian-pattern-hydrant": { kind: "product", category: "category:outdoor-hydrants", locales: { en: published("products/室外消防栓/russian-pattern-hydrant.html"), ar: published("ar/products/russian-pattern-hydrant/index.html") } },
+  "product:russian-pattern-hydrant": { kind: "product", category: "category:outdoor-hydrants", locales: { en: published("products/室外消防栓/russian-pattern-hydrant.html"), ar: published("ar/products/russian-pattern-hydrant/index.html"), ru: published("ru/products/russian-pattern-hydrant/index.html") } },
   "product:lever-operated-fire-hose-nozzles": { kind: "product", category: "category:hoses-nozzles-couplings", locales: { en: published("products/消防水枪/lever-operated-fire-hose-nozzles.html"), ar: published("ar/products/lever-operated-fire-hose-nozzles/index.html") } },
   "product:straight-stream-fire-hose-nozzles": { kind: "product", category: "category:hoses-nozzles-couplings", locales: { en: published("products/消防水枪/straight-stream-fire-hose-nozzles.html"), ar: published("ar/products/straight-stream-fire-hose-nozzles/index.html") } },
   "product:combination-jet-fog-nozzles": { kind: "product", category: "category:hoses-nozzles-couplings", locales: { en: published("products/消防水枪/combination-jet-fog-nozzles.html"), ar: published("ar/products/combination-jet-fog-nozzles/index.html") } },
   "product:kd-hose-couplings": { kind: "product", category: "category:hoses-nozzles-couplings", locales: { en: published("products/消防水枪/kd-hose-couplings.html"), ar: published("ar/products/kd-hose-couplings/index.html") } },
   "product:kn-threaded-adapters": { kind: "product", category: "category:hoses-nozzles-couplings", locales: { en: published("products/消防水枪/kn-threaded-adapters.html"), ar: published("ar/products/kn-threaded-adapters/index.html") } },
-  "product:russian-pattern-fire-department-connection": { kind: "product", category: "category:fire-department-connections", locales: { en: published("products/消防水泵接合器/russian-pattern-fire-department-connection.html"), ar: published("ar/products/russian-pattern-fire-department-connection/index.html") } },
+  "product:russian-pattern-fire-department-connection": { kind: "product", category: "category:fire-department-connections", locales: { en: published("products/消防水泵接合器/russian-pattern-fire-department-connection.html"), ar: published("ar/products/russian-pattern-fire-department-connection/index.html"), ru: published("ru/products/russian-pattern-fire-department-connection/index.html") } },
+  "product:gost-fire-hose-coupling": {
+    kind: "product", category: "category:hoses-nozzles-couplings",
+    locales: {
+      en: fallback(catalogExpansionRoutes["product:catalog-fire-hose-couplings-page-20"].en, "configuration-p20-02"),
+      ar: fallback(catalogExpansionRoutes["product:catalog-fire-hose-couplings-page-20"].ar, "configuration-p20-02"),
+      ru: published("ru/products/gost-fire-hose-coupling/index.html")
+    }
+  },
   "product:fire-equipment-cabinets": { kind: "product", category: "category:fire-equipment-cabinets", locales: { en: published("products/消防器材箱/fire-equipment-cabinets.html"), ar: published("ar/products/fire-equipment-cabinet-series/index.html") } },
   ...Object.fromEntries(Object.entries(catalogExpansionRoutes).map(([routeId, route]) => [routeId, {
     kind: "product",
@@ -114,6 +124,17 @@ export const SITE_ROUTES = {
     locales: { en: published(route.en), ar: published(route.ar) }
   }]))
 };
+
+// Site-wide Russian URLs follow the language-neutral route ID, including when
+// the original English filename is in a Chinese-named product directory.
+export const SITE_ROUTES = Object.fromEntries(Object.entries(sourceRoutes).map(([routeId, route]) => {
+  if (route.locales.ru) return [routeId, route];
+  const slug = routeId.split(':')[1];
+  const outputPath = route.kind === 'core'
+    ? 'ru/' + route.locales.en.outputPath
+    : `ru/${route.kind === 'category' ? 'categories' : 'products'}/${slug}/index.html`;
+  return [routeId, { ...route, locales: { ...route.locales, ru: published(outputPath) } }];
+}));
 
 function canonicalFor(outputPath) {
   const webPath = outputPath === "index.html"
@@ -175,12 +196,14 @@ export function createHomeRoute(locale) {
       en: canonicalForTarget(SITE_ROUTES.home.locales.en),
       "zh-CN": canonicalForTarget(SITE_ROUTES.home.locales.zh),
       ar: canonicalForTarget(SITE_ROUTES.home.locales.ar),
+      ru: canonicalForTarget(SITE_ROUTES.home.locales.ru),
       "x-default": canonicalForTarget(SITE_ROUTES.home.locales.en)
     },
     languageLinks: {
       en: resolveSiteRoute("home", "en", outputPath, { rootBased }).href,
       zh: hrefBetween(outputPath, SITE_ROUTES.home.locales.zh, rootBased),
-      ar: resolveSiteRoute("home", "ar", outputPath, { rootBased }).href
+      ar: resolveSiteRoute("home", "ar", outputPath, { rootBased }).href,
+      ru: resolveSiteRoute("home", "ru", outputPath, { rootBased }).href
     },
     familyHrefs: Object.fromEntries(familyIds.map((familyId) => [familyId, resolveSiteRoute(`category:${familyId}`, destinationLocale, outputPath, { rootBased }).href])),
     coreHrefs: Object.fromEntries(["about", "downloads", "contact"].map((routeId) => [routeId, resolveSiteRoute(routeId, destinationLocale, outputPath, { rootBased }).href]))
@@ -232,7 +255,8 @@ export function createListingPageRoute(routeId, locale) {
     assetPrefix: assetPrefixFor(outputPath),
     languageLinks: {
       en: resolveSiteRoute(routeId, "en", outputPath).href,
-      ar: resolveSiteRoute(routeId, "ar", outputPath).href
+      ar: resolveSiteRoute(routeId, "ar", outputPath).href,
+      ru: resolveSiteRoute(routeId, "ru", outputPath).href
     }
   };
 }

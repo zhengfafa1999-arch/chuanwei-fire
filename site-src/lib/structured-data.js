@@ -2,7 +2,7 @@ import { SITE_ORIGIN, SITE_ROUTES, resolveSiteRoute } from "../_data/siteRoutes.
 
 const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
 const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
-const LANGUAGE_TAGS = Object.freeze({ en: "en", ar: "ar", zh: "zh-CN" });
+const LANGUAGE_TAGS = Object.freeze({ en: "en", ar: "ar", zh: "zh-CN", ru: "ru" });
 
 function requireText(value, field) {
   if (typeof value !== "string" || !value.trim()) throw new Error(`Structured data requires ${field}.`);
@@ -17,11 +17,13 @@ function httpsUrl(value, field) {
   return url.href;
 }
 
-export function breadcrumbRouteIds(routeId) {
+export function breadcrumbRouteIds(routeId, locale) {
   const definition = SITE_ROUTES[routeId];
   if (!definition) throw new Error(`Unknown structured data route: ${routeId}`);
   if (routeId === "home") return [];
-  if (definition.kind === "product") return ["home", "products", definition.category, routeId];
+  if (definition.kind === "product") {
+    return ["home", "products", definition.category, routeId].filter(id => SITE_ROUTES[id].locales[locale]?.status === "published");
+  }
   if (definition.kind === "category") return ["home", "products", routeId];
   return ["home", routeId];
 }
@@ -58,7 +60,7 @@ export function createStructuredData({ routeId, locale, canonical, name, descrip
   const pageName = requireText(name, "page name");
   const pageDescription = requireText(description, "description");
   const pageImage = httpsUrl(image, "image");
-  const parentRoutes = breadcrumbRouteIds(routeId);
+  const parentRoutes = breadcrumbRouteIds(routeId, locale);
   if (!Array.isArray(breadcrumbs) || breadcrumbs.length !== parentRoutes.length) {
     throw new Error(`Structured data breadcrumbs do not match the hierarchy for '${routeId}/${locale}'.`);
   }

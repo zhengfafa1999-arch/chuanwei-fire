@@ -39,10 +39,10 @@
   <section class="pdp-section" aria-label="{{ entry.text.availableConfigurations }}"><div class="pdp-container">
     <h2>{{ entry.text.availableConfigurations }}</h2>
     <div class="configuration-grid">{% for item in entry.product.gallery %}
-      <article class="configuration-card" id="configuration-{{ item.caption }}">
+      <article class="configuration-card" id="configuration-{{ item.caption }}">{% set russianHref = entry.russianConfigurations["configuration-" + item.caption] %}
         <h3>{{ entry.text[item.caption] }}</h3><img src="{{ entry.media[item.media] }}" alt="{{ entry.text[item.alt] }}" width="300" height="300" loading="lazy" decoding="async">
         {% for row in entry.product.models %}{% if row.configuration == item.caption %}<p>{% for column in entry.product.modelColumns %}{% if column.field != "configuration" %}<strong>{{ entry.text[column.label] }}:</strong> {% if column.localized %}{{ entry.text[row[column.field]] }}{% elif column.technical %}{% if row[column.field] == "requestConnectionDetails" %}{{ entry.text.requestConnectionDetails }}{% else %}<bdi dir="ltr">{{ row[column.field] }}</bdi>{% endif %}{% else %}{{ row[column.field] }}{% endif %}{% if not loop.last %}<br>{% endif %}{% endif %}{% endfor %}</p>{% endif %}{% endfor %}
-      </article>{% endfor %}</div>
+      {% if russianHref %}<a href="{{ russianHref }}" lang="ru">Описание модели на русском</a>{% endif %}</article>{% endfor %}</div>
   </div></section>
 {% endif %}
   <section class="pdp-section" id="gallery">

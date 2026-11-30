@@ -1,9 +1,11 @@
 import { SITE_ROUTES, assetPrefixFor, resolveSiteRoute } from "./siteRoutes.js";
 import { flatProducts, productSuffix } from './productDirectory.js';
 import { PRODUCT_BROWSE_GROUPS } from './productBrowseGroups.js';
+import russianNames from '../content/ru/navigation-text.json' with { type: 'json' };
 
 const PRIMARY_ROUTE_IDS = ["home", "products", "about", "downloads", "contact"];
-const LANGUAGE_ORDER = ["en", "zh", "ar"];
+const LANGUAGE_LABELS = { en: "EN", zh: "中", ar: "العربية", ru: "Русский" };
+const LANGUAGE_NAMES = { en: "English", zh: "中文", ar: "العربية", ru: "Русский" };
 
 const COPY = {
   en: {
@@ -13,8 +15,6 @@ const COPY = {
     languageLabel: "Language selector",
     quote: "Request a quote",
     nav: { home: "Home", products: "Products", about: "About", downloads: "Catalog & Files", contact: "Contact" },
-    languages: { en: "EN", zh: "中", ar: "العربية" },
-    languageNames: { en: "English", zh: "中文", ar: "العربية" },
     fallback: "Product page not translated; opens the matching category",
     backToCategory: "Back to product category",
     productDirectory: "Product directory",
@@ -28,8 +28,6 @@ const COPY = {
     languageLabel: "语言选择",
     quote: "获取报价",
     nav: { home: "首页", products: "产品", about: "关于我们", downloads: "目录与文件", contact: "联系我们" },
-    languages: { en: "EN", zh: "中", ar: "العربية" },
-    languageNames: { en: "English", zh: "中文", ar: "العربية" },
     fallback: "该页面尚未翻译，将打开对应产品分类",
     backToCategory: "返回产品分类",
     productDirectory: "产品总目录",
@@ -43,18 +41,53 @@ const COPY = {
     languageLabel: "اختيار اللغة",
     quote: "اطلب عرض سعر",
     nav: { home: "الرئيسية", products: "المنتجات", about: "عن الشركة", downloads: "الكتالوج والملفات", contact: "تواصل معنا" },
-    languages: { en: "EN", zh: "中", ar: "العربية" },
-    languageNames: { en: "English", zh: "中文", ar: "العربية" },
     fallback: "صفحة المنتج غير مترجمة؛ يفتح قسم المنتجات المطابق",
     backToCategory: "العودة إلى فئة المنتج",
     productDirectory: "دليل المنتجات",
     viewCategory: "عرض الفئة",
     companyWebsite: "موقع الشركة"
+  },
+  ru: {
+    brandTagline: "Производитель пожарного оборудования",
+    menu: "Открыть меню",
+    primaryLabel: "Основная навигация",
+    languageLabel: "Выбор языка",
+    quote: "Запросить цену",
+    nav: { home: "Главная", products: "Каталог", about: "О компании", downloads: "Документы", contact: "Контакты" },
+    fallback: "открыть эту модель в каталоге",
+    backToCategory: "В раздел каталога",
+    productDirectory: "Каталог продукции",
+    viewCategory: "Перейти в раздел",
+    companyWebsite: "Главная"
   }
 };
 
 function routeLocale(routeId, locale) {
   return SITE_ROUTES[routeId].locales[locale] ? locale : "en";
+}
+
+function menuName(name, locale) {
+  if (locale !== 'ru') return name[locale] || name.en;
+  if (name.ru) return name.ru;
+  const translated = russianNames[name.en];
+  if (!translated) throw new Error(`Missing Russian navigation name: ${name.en}`);
+  return translated;
+}
+
+// A model presented as a configuration in the English assortment may have
+// its own Russian product page. Use that page throughout the product menu.
+const russianConfigurationRoutes = new Map(Object.entries(SITE_ROUTES)
+  .filter(([, route]) => route.locales.en?.status === 'fallback' && route.locales.en.fragment && route.locales.ru?.status === 'published')
+  .map(([id, route]) => [route.locales.en.outputPath + '#' + route.locales.en.fragment, id]));
+
+function productMenuHref(product, family, locale, from) {
+  if (product.inquiry) return resolveSiteRoute(family.routeId, routeLocale(family.routeId, locale), from).href + '#series-' + product.seriesId;
+  if (locale === 'ru' && product.anchor) {
+    const key = SITE_ROUTES[product.routeId].locales.en.outputPath + '#' + product.anchor;
+    const modelRoute = russianConfigurationRoutes.get(key);
+    if (modelRoute) return resolveSiteRoute(modelRoute, locale, from).href;
+  }
+  return resolveSiteRoute(product.routeId, routeLocale(product.routeId, locale), from).href + productSuffix(product);
 }
 
 function isPrimaryCurrent(routeId, primaryRouteId) {
@@ -76,7 +109,7 @@ export function createSiteNavigation(routeId, locale, outputPath) {
       languageStatus: targetLocale === locale ? "localized" : "fallback"
     };
   });
-  const languageItems = LANGUAGE_ORDER
+  const languageItems = Object.keys(LANGUAGE_LABELS)
     .filter((language) => definition.locales[language])
     .map((language) => {
       const target = definition.locales[language];
@@ -84,12 +117,12 @@ export function createSiteNavigation(routeId, locale, outputPath) {
         language,
         lang: language === "zh" ? "zh-CN" : language,
         dir: language === "ar" ? "rtl" : "ltr",
-        label: copy.languages[language],
-        name: copy.languageNames[language],
+        label: LANGUAGE_LABELS[language],
+        name: LANGUAGE_NAMES[language],
         href: resolveSiteRoute(routeId, language, outputPath).href,
         status: target.status,
         current: language === locale,
-        title: target.status === "fallback" ? `${copy.languageNames[language]} — ${copy.fallback}` : copy.languageNames[language]
+        title: target.status === "fallback" ? `${LANGUAGE_NAMES[language]} — ${copy.fallback}` : LANGUAGE_NAMES[language]
       };
     });
   return {
@@ -106,18 +139,16 @@ export function createSiteNavigation(routeId, locale, outputPath) {
     productGroups: PRODUCT_BROWSE_GROUPS.map(group => {
       const sections = group.families.map(family => ({
         id: family.id,
-        name: family.name[locale] || family.name.en,
+        name: menuName(family.name, locale),
         href: resolveSiteRoute(family.routeId, routeLocale(family.routeId, locale), outputPath).href,
         products: flatProducts(family).map(product => ({
-          name: product.name[locale] || product.name.en,
-          href: product.inquiry
-            ? resolveSiteRoute(family.routeId, routeLocale(family.routeId, locale), outputPath).href + '#series-' + product.seriesId
-            : resolveSiteRoute(product.routeId, routeLocale(product.routeId, locale), outputPath).href + productSuffix(product)
+          name: menuName(product.name, locale),
+          href: productMenuHref(product, family, locale, outputPath)
         }))
       }));
       return {
         id: group.id,
-        name: group.name[locale] || group.name.en,
+        name: menuName(group.name, locale),
         href: sections.length > 1
           ? `${resolveSiteRoute('products', routeLocale('products', locale), outputPath).href}?category=${group.id}`
           : sections[0].href,
@@ -150,7 +181,7 @@ function escapeHtml(value) {
 export function renderSiteHeader(navigation) {
   const primaryItems = navigation.primaryItems.map((item) => {
     const link = `<a href="${escapeHtml(item.href)}" data-site-nav-item="${item.id}"${item.current ? ' aria-current="page"' : ""}>${escapeHtml(item.label)}</a>`;
-    if (item.id !== 'products') return link;
+    if (item.id !== 'products' || !navigation.productGroups.length) return link;
     const productLinks = products => products.map(product => `<a href="${escapeHtml(product.href)}">${escapeHtml(product.name)}</a>`).join('');
     const groups = navigation.productGroups.map(group => {
       const content = group.sections.length
@@ -164,7 +195,7 @@ export function renderSiteHeader(navigation) {
   const quote = navigation.kind === "product" ? `\n    <a class="global-header__quote" href="#inquiry">${escapeHtml(navigation.quote)}</a>` : "";
   return `<header class="global-header" data-global-header>
   <div class="global-header__inner">
-    <a class="global-brand" href="${escapeHtml(navigation.homeHref)}" aria-label="CHUANWEI FIRE home"><img src="${escapeHtml(navigation.assetPrefix)}apple-touch-icon.png" alt="CHUANWEI FIRE" width="40" height="40"><span><strong>CHUANWEI FIRE</strong><small>${escapeHtml(navigation.brandTagline)}</small></span></a>
+    <a class="global-brand" href="${escapeHtml(navigation.homeHref)}" aria-label="CHUANWEI FIRE — ${escapeHtml(navigation.primaryItems[0].label)}"><img src="${escapeHtml(navigation.assetPrefix)}apple-touch-icon.png" alt="CHUANWEI FIRE" width="40" height="40"><span><strong>CHUANWEI FIRE</strong><small>${escapeHtml(navigation.brandTagline)}</small></span></a>
     <button class="global-menu" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-primary-navigation" aria-label="${escapeHtml(navigation.menu)}">☰</button>
     <nav class="global-nav" id="site-primary-navigation" data-site-nav aria-label="${escapeHtml(navigation.primaryLabel)}">
 ${primaryItems}

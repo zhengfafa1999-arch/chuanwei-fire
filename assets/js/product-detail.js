@@ -11,7 +11,7 @@
     };
     const openModal = (src, alt) => {
       modalImage.src = src;
-      modalImage.alt = alt || "Product image";
+      modalImage.alt = alt || (document.documentElement.lang === 'ru' ? 'Изображение изделия' : 'Product image');
       modal.classList.add("open");
       document.body.style.overflow = "hidden";
       closeButton.focus();

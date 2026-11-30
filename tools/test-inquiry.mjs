@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
-import { productEmailDraft, withInquiryDrafts, listingInquiryDrafts } from "../site-src/lib/inquiry.js";
+import { productEmailDraft, withInquiryDrafts, listingInquiryDrafts, russianInquiryQuery } from "../site-src/lib/inquiry.js";
 
 const helper = fs.readFileSync(new URL("../assets/js/inquiry.js", import.meta.url), "utf8");
 const canonical = "https://chuanweifire.com/products/消防喷头/standard-response-fire-sprinkler.html";
 const productName = "Sprinkler & valve + 68°C";
-for (const locale of ["en", "ar"]) {
+for (const locale of ["en", "ar", "ru"]) {
   const href = productEmailDraft(productName, canonical, locale);
   const parameters = new URLSearchParams(href.split("?")[1]);
   assert(parameters.get("subject").includes(productName));
@@ -24,7 +24,8 @@ for (const locale of ["en", "ar"]) {
   assert.equal(emailParameters.get('body'), whatsappParameters.get('text'));
   assert(emailParameters.get('body').includes(productName));
   assert(emailParameters.get('body').includes(canonical));
-  assert(emailParameters.get('body').includes(locale === 'ar' ? 'عند توفرها' : 'when available'));
+  const optional = { en: "when available", ar: "عند توفرها", ru: "если известны" };
+  assert(emailParameters.get('body').includes(optional[locale]));
 }
 
 function element(tag) {
@@ -32,14 +33,15 @@ function element(tag) {
     append(...items) { this.children.push(...items); },
     setAttribute(key, value) { this.attributes[key] = value; },
     getAttribute(key) { return this.attributes[key]; },
+    hasAttribute(key) { return Object.hasOwn(this.attributes, key); },
     addEventListener(key, handler) { this.listeners[key] = handler; }
   };
 }
 
-for (const locale of ["en", "ar", "zh"]) {
+for (const locale of ["en", "ar", "zh", "ru"]) {
   const form = element("form");
   form.values = { name: "Client & شركة + 客户", product: "sprinkler", destination: "", quantity: "500 + 25", details: "DN 15\n68°C & chrome + OEM" };
-  const names = { en: "Fire Sprinklers", ar: "رشاشات الحريق", zh: "消防喷头" };
+  const names = { en: "Fire Sprinklers", ar: "رشاشات الحريق", zh: "消防喷头", ru: "Спринклеры" };
   const product = { tagName: "SELECT", selectedOptions: [{ textContent: names[locale] }] };
   const note = element("p");
   form.querySelector = selector => selector === "[data-inquiry-note]" ? note : product;
@@ -79,7 +81,12 @@ for (const locale of ["en", "ar"]) {
   const section = element("section");
   const cta = { parentElement: section };
   const document = { documentElement: { dataset: {}, lang: locale }, body: { dataset: { siteLanguage: locale, siteRouteId: "product:legacy" } },
-    querySelector(selector) { return selector === 'link[rel="canonical"]' ? { href: canonical } : selector === "main h1, h1" ? { textContent: productName } : cta; },
+    querySelector(selector) {
+      if (selector === 'link[rel="canonical"]') return { href: canonical };
+      if (selector === "main h1, h1") return { textContent: productName };
+      if (selector === "#inquiry[data-model-inquiry]") return null;
+      return cta;
+    },
     querySelectorAll: selector => selector === 'a[href^="mailto:"]' ? [mail] : [], createElement: element };
   vm.runInNewContext(helper, { document, location: { href: "file:///local.html", pathname: "/local.html" } });
   const parameters = new URLSearchParams(mail.href.split("?")[1]);
@@ -88,4 +95,64 @@ for (const locale of ["en", "ar"]) {
   assert.equal(section.children.length, 1);
 }
 
-console.log("Inquiry tests passed: EN/AR/ZH drafts preserve fields, reserved characters and newlines; email/WhatsApp retain identical bodies; product drafts use canonical URLs and manual-copy fallback. No messages sent.");
+// A customer opens a Russian product's quote link, then edits and opens the draft.
+const ruContact = "https://chuanweifire.com/ru/contact.html";
+const products = [
+  ["product:russian-pattern-hydrant", "Наружный пожарный гидрант", "CW-RU-AG-2V"],
+  ["product:russian-pattern-fire-department-connection", "Пожарный патрубок", "65-16K-65"],
+  ["product:gost-fire-hose-coupling", "Рукавная соединительная головка", "RHC-010"],
+  ["product:gost-fire-hose-coupling", "Рукавная соединительная головка", "RHC-011"]
+];
+function testRussianPrefill(routeId, title, model, query = russianInquiryQuery(routeId, model)) {
+  const selected = { value: routeId, textContent: title, dataset: { productUrl: `products/${routeId.slice(8)}/` } };
+  const prompt = { value: "", textContent: "Выберите изделие", dataset: {} };
+  const form = element("form"), product = element("select"), modelInput = { value: "" };
+  product.options = [prompt, selected];
+  product.value = "";
+  Object.defineProperty(product, "selectedOptions", { get: () => [product.options.find(option => option.value === product.value)] });
+  form.attributes["data-product-prefill"] = "";
+  form.querySelector = selector => selector === '[name="product"]' ? product : null;
+  const buttons = [{ disabled: true }, { disabled: true }];
+  form.querySelectorAll = () => buttons;
+  form.elements = { namedItem: () => modelInput };
+  const contact = new URL(ruContact + query);
+  const location = { href: contact.href, pathname: contact.pathname, search: contact.search };
+  const opens = [];
+  const document = {
+    documentElement: { dataset: {}, lang: "ru" }, body: { dataset: { siteLanguage: "ru", siteRouteId: "contact" } },
+    querySelector: () => ({ href: ruContact }), querySelectorAll: () => [form], createElement: element
+  };
+  const FakeFormData = class {
+    get(key) { return { name: "Покупатель", model: modelInput.value, product: product.value }[key]; }
+  };
+  vm.runInNewContext(helper, { URLSearchParams, URL, document, location, window: { open(href) { opens.push(href); } }, FormData: FakeFormData });
+  const preview = form.children[0].children[1];
+  assert(buttons.every(button => !button.disabled));
+  assert.equal(opens.length, 0);
+  if (!product.value) {
+    assert(!modelInput.value && !preview.value.includes(model));
+    return;
+  }
+  assert.equal(product.value, routeId);
+  assert.equal(modelInput.value, model);
+  assert(preview.value.includes(`Изделие: ${title}`));
+  assert(preview.value.includes(`Модель / артикул: ${model}`));
+  assert(preview.value.includes(new URL(selected.dataset.productUrl, ruContact).href));
+  form.listeners.submit({ preventDefault() {}, submitter: { dataset: { inquiryChannel: "email" } } });
+  const mail = new URL(location.href);
+  assert.equal(mail.protocol, "mailto:");
+  assert.equal(mail.pathname, "zhengcolin1@gmail.com");
+  assert(mail.searchParams.get("subject").includes(model));
+  assert.equal(mail.searchParams.get("body"), preview.value);
+  form.listeners.submit({ preventDefault() {}, submitter: { dataset: { inquiryChannel: "whatsapp" } } });
+  const chat = new URL(opens[0]);
+  assert.equal(chat.origin + chat.pathname, "https://wa.me/8617326528368");
+  assert.equal(chat.searchParams.get("text"), preview.value);
+  product.value = "";
+  product.listeners.change();
+  form.listeners.change();
+  assert(!preview.value.includes(model));
+}
+for (const [routeId, title, model] of products) testRussianPrefill(routeId, title, model);
+testRussianPrefill(...products[0], russianInquiryQuery("unknown-product", products[0][2]));
+console.log("Inquiry tests passed: EN/AR/ZH/RU drafts preserve fields and Russian product and model selections. Verified email and WhatsApp recipients, matching draft bodies and manual-copy fallback. No messages sent.");

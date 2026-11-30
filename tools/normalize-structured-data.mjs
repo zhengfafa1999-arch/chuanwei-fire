@@ -9,7 +9,8 @@ const managedBlock = /<!-- STRUCTURED-DATA:BEGIN -->[\s\S]*?<!-- STRUCTURED-DATA
 const navigationLabels = {
   en: { home: "Home", products: "Products" },
   ar: { home: "الرئيسية", products: "المنتجات" },
-  zh: { home: "首页", products: "产品" }
+  zh: { home: "首页", products: "产品" },
+  ru: { home: "Главная", products: "Каталог" }
 };
 
 function pageMetadata(html, outputPath, canonical) {
@@ -68,7 +69,7 @@ for (const [routeId, definition] of Object.entries(SITE_ROUTES)) {
 // Validate every page and its parents before writing any output.
 const updates = [];
 for (const page of pages.values()) {
-  const breadcrumbs = breadcrumbRouteIds(page.routeId).map(routeId => {
+  const breadcrumbs = breadcrumbRouteIds(page.routeId, page.locale).map(routeId => {
     const parent = pages.get(`${routeId}/${page.locale}`);
     if (!parent) throw new Error(`Missing published breadcrumb parent '${routeId}/${page.locale}'.`);
     const name = routeId === page.routeId ? page.name : navigationLabels[page.locale][routeId] ?? parent.name;

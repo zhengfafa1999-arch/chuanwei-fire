@@ -6,7 +6,7 @@ import { SITE_ORIGIN, SITE_ROUTES, resolveSiteRoute } from "../site-src/_data/si
 const root = process.cwd();
 const organizationId = `${SITE_ORIGIN}/#organization`;
 const websiteId = `${SITE_ORIGIN}/#website`;
-const languages = { en: "en", ar: "ar", zh: "zh-CN" };
+const languages = { en: "en", ar: "ar", zh: "zh-CN", ru: "ru" };
 const pageTypes = ["WebPage", "AboutPage", "ContactPage", "CollectionPage"];
 const allowedTypes = new Set([...pageTypes, "Organization", "WebSite", "BreadcrumbList"]);
 const unsupportedClaims = new Set(["offers", "price", "priceSpecification", "review", "reviews", "aggregateRating", "ratingValue", "hasCertification", "award", "awards"]);
@@ -113,7 +113,7 @@ for (const { routeId, definition, locale, target, canonical } of pages) {
     assert.equal(breadcrumbs.length, 1, `${label} must contain one breadcrumb trail.`);
     const trail = breadcrumbs[0];
     assert.equal(page.breadcrumb?.["@id"], trail["@id"], `${label} must link its page to the breadcrumb trail.`);
-    const routeIds = definition.kind === "product" ? ["home", "products", definition.category, routeId]
+    const routeIds = definition.kind === "product" ? ["home", "products", definition.category, routeId].filter(id => SITE_ROUTES[id].locales[locale]?.status === "published")
       : definition.kind === "category" ? ["home", "products", routeId] : ["home", routeId];
     assert(Array.isArray(trail.itemListElement), `${label} needs breadcrumb items.`);
     assert.equal(trail.itemListElement.length, routeIds.length, `${label} has an incorrect breadcrumb depth.`);
@@ -155,7 +155,7 @@ for (const { routeId, definition, locale, target, canonical } of pages) {
     assert.equal(website.url, `${SITE_ORIGIN}/`);
     assert.equal(website.name, "CHUANWEI FIRE");
     assert.equal(website.publisher?.["@id"], organizationId);
-    assert(Array.isArray(website.inLanguage) && ["en", "ar", "zh-CN"].every(language => website.inLanguage.includes(language)), `${label} must describe the supported site languages.`);
+    assert(Array.isArray(website.inLanguage) && Object.values(languages).every(language => website.inLanguage.includes(language)), `${label} must describe the supported site languages.`);
     websiteCount += 1;
   }
 }

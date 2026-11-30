@@ -2,7 +2,12 @@
   "use strict";
   const pageLanguage = document.body.dataset.siteLanguage;
   document.querySelectorAll("[data-catalog-request]").forEach((link) => {
-    const message = pageLanguage === "ar" ? "مرحباً، أرجو إرسال أحدث كتالوج منتجات CHUANWEI FIRE. يرجى توضيح فئات المنتجات المتاحة والملفات الفنية المرتبطة بالموديلات المطلوبة." : "Hello, please send the current CHUANWEI FIRE product catalog. Please confirm the available product families and model-specific technical files.";
+    const messages = {
+      ar: "مرحباً، أرجو إرسال أحدث كتالوج منتجات CHUANWEI FIRE. يرجى توضيح فئات المنتجات المتاحة والملفات الفنية المرتبطة بالموديلات المطلوبة.",
+      ru: "Здравствуйте! Пришлите, пожалуйста, актуальный каталог CHUANWEI FIRE. Подскажите, какие серии доступны и какую техническую документацию можно получить для интересующих нас моделей.",
+      en: "Hello, please send the current CHUANWEI FIRE product catalog. Please confirm the available product families and model-specific technical files."
+    };
+    const message = messages[pageLanguage] || messages.en;
     link.href = `https://wa.me/8617326528368?text=${encodeURIComponent(message)}`;
   });
 })();

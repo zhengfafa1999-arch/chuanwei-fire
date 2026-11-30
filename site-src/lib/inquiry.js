@@ -1,13 +1,40 @@
 // Build-time inquiry drafts. Opening a link never sends a message.
+const draftStrings = {
+  en: {
+    subject: "Product inquiry:", listingGreeting: "Hello, I would like to inquire about these products.",
+    name: "Name / company", category: "Product category", page: "Page",
+    listingDetails: "Model / size / connection / quantity / destination (when available):",
+    greeting: "Hello, I would like to inquire about this product.", product: "Product",
+    productPage: "Product page", details: "Size / quantity / destination / requirements:"
+  },
+  ar: {
+    subject: "استفسار عن", listingGreeting: "مرحباً، أود الاستفسار عن المنتجات التالية.",
+    name: "الاسم / الشركة", category: "فئة المنتج", page: "الصفحة",
+    listingDetails: "الموديل / المقاس / التوصيل / الكمية / الوجهة (عند توفرها):",
+    greeting: "مرحباً، أود الاستفسار عن المنتج التالي.", product: "المنتج",
+    productPage: "صفحة المنتج", details: "المقاس / الكمية / الوجهة / المتطلبات:"
+  },
+  ru: {
+    subject: "Запрос цены:", listingGreeting: "Здравствуйте! Просим сообщить цены на следующие изделия.",
+    name: "Имя / компания", category: "Категория продукции", page: "Страница",
+    listingDetails: "Модель, размер, соединение, количество и место доставки (если известны):",
+    greeting: "Здравствуйте! Просим сообщить цену на следующее изделие.", product: "Изделие",
+    productPage: "Страница изделия", details: "Размер, количество, место доставки и требования:"
+  }
+};
+
+export function russianInquiryQuery(routeId, model = "") {
+  const query = new URLSearchParams({ product: routeId });
+  if (model) query.set("model", model);
+  return `?${query}#inquiry`;
+}
+
 export function listingInquiryDrafts(name, url, locale = "en") {
-  const arabic = locale === "ar";
-  const subject = `${arabic ? "استفسار عن" : "Product inquiry:"} ${name}`;
+  const copy = draftStrings[locale] || draftStrings.en;
+  const subject = `${copy.subject} ${name}`;
   const body = [
-    arabic ? "مرحباً، أود الاستفسار عن المنتجات التالية." : "Hello, I would like to inquire about these products.",
-    "", `${arabic ? "الاسم / الشركة" : "Name / company"}:`,
-    `${arabic ? "فئة المنتج" : "Product category"}: ${name}`,
-    `${arabic ? "الصفحة" : "Page"}: ${url}`, "",
-    arabic ? "الموديل / المقاس / التوصيل / الكمية / الوجهة (عند توفرها):" : "Model / size / connection / quantity / destination (when available):"
+    copy.listingGreeting, "", `${copy.name}:`, `${copy.category}: ${name}`,
+    `${copy.page}: ${url}`, "", copy.listingDetails
   ].join("\n");
   return {
     emailHref: `mailto:zhengcolin1@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
@@ -16,9 +43,11 @@ export function listingInquiryDrafts(name, url, locale = "en") {
 }
 
 export function productEmailDraft(name, url, locale = "en", address = "zhengcolin1@gmail.com") {
-  const arabic = locale === "ar";
-  const subject = `${arabic ? "استفسار عن" : "Product inquiry:"} ${name}`;
-  const body = [arabic ? "مرحباً، أود الاستفسار عن المنتج التالي." : "Hello, I would like to inquire about this product.", "", `${arabic ? "المنتج" : "Product"}: ${name}`, `${arabic ? "صفحة المنتج" : "Product page"}: ${url}`, "", arabic ? "المقاس / الكمية / الوجهة / المتطلبات:" : "Size / quantity / destination / requirements:"].join("\n");
+  const copy = draftStrings[locale] || draftStrings.en;
+  const subject = `${copy.subject} ${name}`;
+  const body = [
+    copy.greeting, "", `${copy.product}: ${name}`, `${copy.productPage}: ${url}`, "", copy.details
+  ].join("\n");
   return `mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 

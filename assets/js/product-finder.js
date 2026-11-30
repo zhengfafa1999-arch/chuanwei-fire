@@ -1,6 +1,12 @@
 (function () {
   const finder = document.querySelector('[data-product-finder]');
   if (!finder) return;
+  const labels = {
+    en: { reference: 'Reference photo: ', page: 'Page {page} of {pages}', count: '{count} products' },
+    ar: { reference: 'صورة مرجعية: ', page: 'الصفحة {page} / {pages}', count: '{count} منتجات' },
+    ru: { reference: 'Справочное фото: ', page: 'Страница {page} из {pages}', count: 'Найдено: {count}' }
+  };
+  const copy = labels[document.documentElement.lang] || labels.en;
   const search = finder.querySelector('#product-search');
   const category = finder.querySelector('#product-family');
   const results = finder.querySelector('#product-results');
@@ -104,7 +110,7 @@
           // A related model without its own photo must identify the illustration.
           const caption = document.createElement('p');
           caption.className = 'product-card__reference';
-          caption.textContent = (document.documentElement.lang === 'ar' ? 'صورة مرجعية: ' : 'Reference photo: ') + (picturedCaption || picturedName);
+          caption.textContent = copy.reference + (picturedCaption || picturedName);
           card.querySelector('.product-card__body').prepend(caption);
         }
       }
@@ -161,10 +167,11 @@
     page = Math.min(page, pageCount);
     render(matches.slice((page - 1) * pageSize, page * pageSize));
     finder.querySelectorAll('[data-finder-pagination]').forEach(nav => { nav.hidden = count <= pageSize; });
-    finder.querySelectorAll('[data-page-label]').forEach(label => { label.textContent = document.documentElement.lang === 'ar' ? `الصفحة ${page} / ${pageCount}` : `Page ${page} of ${pageCount}`; });
+    finder.querySelectorAll('[data-page-label]').forEach(label => { label.textContent = copy.page.replace('{page}', page).replace('{pages}', pageCount); });
     finder.querySelectorAll('[data-page-prev]').forEach(button => { button.disabled = page === 1; });
     finder.querySelectorAll('[data-page-next]').forEach(button => { button.disabled = page === pageCount; });
-    finder.querySelector('[data-finder-count]').textContent = document.documentElement.lang === 'ar' ? `${count} منتجات` : `${count} products`;
+    const countTemplate = finder.dataset.countTemplate || copy.count;
+    finder.querySelector('[data-finder-count]').textContent = countTemplate.replace('{count}', count);
     finder.querySelector('[data-finder-empty]').hidden = count !== 0;
   };
   const change = () => { page = 1; update(); persist(); };

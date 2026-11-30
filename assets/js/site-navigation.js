@@ -5,13 +5,14 @@
   const tableWraps = [...document.querySelectorAll('.pdp-table-wrap, .av-table-wrap')];
   if (tableWraps.length) {
     const mobileTables = window.matchMedia('(max-width: 780px)');
-    const arabic = document.documentElement.lang.startsWith('ar');
+    const hintsByLanguage = {
+      ar: '↔ اسحب الجدول أفقياً لعرض جميع المواصفات',
+      ru: '↔ Прокрутите таблицу по горизонтали, чтобы увидеть все характеристики'
+    };
     const hints = tableWraps.map(wrap => {
       const hint = document.createElement('p');
       hint.className = 'table-scroll-hint';
-      hint.textContent = arabic
-        ? '↔ اسحب الجدول أفقياً لعرض جميع المواصفات'
-        : '↔ Swipe the table sideways to see all specifications';
+      hint.textContent = hintsByLanguage[document.documentElement.lang.split('-')[0]] || '↔ Swipe the table sideways to see all specifications';
       hint.hidden = true;
       wrap.before(hint);
       return { wrap, hint };

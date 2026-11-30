@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   SITE_ROUTES,
-  SUPPORTED_LOCALES,
+  FULL_SITE_LOCALES,
   createHomeRoute,
   createProductPageRoute,
   resolveSiteRoute
@@ -17,11 +17,11 @@ function assert(condition, message) {
 function listFormalHtml(directory = root) {
   const results = [];
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-    if (entry.name === "node_modules" || entry.name === "demo") continue;
+    if (entry.name.startsWith(".") || entry.name === "node_modules" || entry.name === "demo") continue;
     const absolutePath = path.join(directory, entry.name);
     const relativePath = path.relative(root, absolutePath).split(path.sep).join('/');
     // Local deployment candidates and review previews are not public site routes.
-    if (relativePath === 'outputs' || relativePath === 'docs/release') continue;
+    if (['outputs', 'docs', 'tmp'].includes(relativePath)) continue;
     if (entry.isDirectory()) results.push(...listFormalHtml(absolutePath));
     if (entry.isFile() && entry.name.endsWith(".html") && entry.name !== "guanya_original.html") {
       results.push(path.relative(root, absolutePath).split(path.sep).join("/"));
@@ -32,7 +32,8 @@ function listFormalHtml(directory = root) {
 
 const publishedOutputs = [];
 for (const [routeId, route] of Object.entries(SITE_ROUTES)) {
-  for (const locale of SUPPORTED_LOCALES) {
+  assert(route.locales.ru?.status === 'published', `Route '${routeId}' needs a dedicated Russian page.`);
+  for (const locale of FULL_SITE_LOCALES) {
     const target = route.locales[locale];
     assert(target, `Route '${routeId}' is missing an explicit '${locale}' target or fallback.`);
     const resolved = resolveSiteRoute(routeId, locale, route.locales.en.outputPath);
@@ -71,7 +72,7 @@ assert(chineseHome.languageLinks.en === "../index.html", "Chinese homepage Engli
 assert(chineseHome.familyHrefs["system-valves"] === "../products/消防阀.html", "Chinese homepage must use the English technical catalog until Chinese category pages exist.");
 
 for (const routeId of ["product:wet-alarm-check-valve", "product:water-curtain-nozzles", "product:water-mist-nozzles"]) {
-  for (const locale of SUPPORTED_LOCALES) {
+  for (const locale of FULL_SITE_LOCALES) {
     const route = createProductPageRoute(routeId, locale);
     assert(route.alternateStatus === "published", `${routeId}/${locale} must have a dedicated translated counterpart.`);
     assert(route.canonical && route.alternate, `${routeId}/${locale} is missing canonical language URLs.`);

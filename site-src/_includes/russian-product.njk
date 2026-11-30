@@ -1,0 +1,69 @@
+<article class="ru-product">
+  <header class="ru-product-intro">
+    <div class="container ru-product-layout">
+      <div>
+        <p class="eyebrow">{{ product.category }}</p>
+        <h1>{{ product.title }}</h1>
+        <p class="ru-product-lead">{{ product.description }}</p>
+        <p class="ru-models">{{ product.modelCodes | join(" / ") }}</p>
+        {% if product.models.length == 1 %}
+        <a class="btn" href="{{ entry.contactHref }}{{ product.models[0].inquiryQuery }}">Запросить цену на {{ product.models[0].code }}</a>
+        {% else %}
+        <a class="btn" href="#models">Выбрать модель</a>
+        {% endif %}
+      </div>
+      <figure class="ru-product-photo">
+        <img src="{{ entry.assetPrefix }}{{ product.image }}" width="{{ product.imageSize.width }}" height="{{ product.imageSize.height }}" alt="{{ product.imageAlt }}">
+        <figcaption>{{ product.imageCaption }}</figcaption>
+      </figure>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      {% if product.specs %}
+      <h2>Технические характеристики</h2>
+      <dl class="ru-specs">
+        {% for label, value in product.specs %}
+        <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+        {% endfor %}
+      </dl>
+      {% else %}
+      <h2 id="models">Модели и размеры</h2>
+      <div class="ru-model-list">
+        {% for model in product.models %}
+        <section class="info-card">
+          <h3>{{ model.code }}</h3>
+          <dl>
+            {% for header in product.modelHeaders %}
+            <dt>{{ header }}</dt><dd>{{ model.cells[loop.index0] }}</dd>
+            {% endfor %}
+          </dl>
+          <a class="btn navy" href="{{ entry.contactHref }}{{ model.inquiryQuery }}">Запросить цену на {{ model.code }}</a>
+        </section>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section id="inquiry" class="section soft" data-model-inquiry>
+    <div class="container{% if product.detailImage %} ru-product-layout{% endif %}">
+      <div>
+        <h2>Что указать в запросе</h2>
+        <p class="ru-request-details">{{ product.requestDetails }}</p>
+        {% if product.models.length == 1 %}
+        <a class="btn navy" href="{{ entry.contactHref }}{{ product.models[0].inquiryQuery }}">Подготовить запрос</a>
+        {% else %}
+        <a class="btn navy" href="#models">Выбрать модель для запроса</a>
+        {% endif %}
+      </div>
+      {% if product.detailImage %}
+      <figure class="ru-product-photo">
+        <img loading="lazy" src="{{ entry.assetPrefix }}{{ product.detailImage }}" alt="{{ product.detailAlt }}">
+        <figcaption>{{ product.detailCaption }}</figcaption>
+      </figure>
+      {% endif %}
+    </div>
+  </section>
+</article>

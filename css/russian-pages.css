@@ -1,0 +1,72 @@
+.page-hero h1 {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.page-hero .btn {
+  margin-top: 16px;
+}
+
+.product-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+#product-results {
+  margin-top: 32px;
+}
+
+.contact-grid > *,
+.two-column > * {
+  min-width: 0;
+}
+
+.form select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#inquiry {
+  scroll-margin-top: 96px;
+}
+
+.pdp-footer {
+  padding: 24px 0;
+  color: #d9e4ec;
+  background: var(--navy);
+  font-size: 13px;
+}
+
+.pdp-footer__in {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: min(var(--max), calc(100% - 40px));
+  margin-inline: auto;
+}
+
+.pdp-footer a:hover,
+.site-footer a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 760px) {
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .product-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .section-heading {
+    display: block;
+  }
+
+  .footer-inner {
+    display: grid;
+    gap: 10px;
+  }
+}

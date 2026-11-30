@@ -1,0 +1,110 @@
+.ru-product-intro {
+  padding-block: clamp(36px, 6vw, 84px);
+  background: var(--soft);
+}
+
+.ru-product-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 76px);
+}
+
+.ru-product h1,
+.ru-product h2 {
+  margin: 0 0 .45em;
+  color: var(--navy);
+  line-height: 1.14;
+  overflow-wrap: anywhere;
+}
+
+.ru-product h1 {
+  font-size: clamp(30px, 4.4vw, 54px);
+}
+
+.ru-product h2 {
+  font-size: clamp(25px, 3.2vw, 38px);
+}
+
+.ru-product-lead,
+.ru-request-details {
+  max-width: 70ch;
+  color: var(--muted);
+}
+
+.ru-models {
+  margin-bottom: 0;
+  font-weight: 700;
+}
+
+.ru-product-photo {
+  margin: 0;
+  padding: clamp(14px, 2vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+}
+
+.ru-product-photo img {
+  width: 100%;
+  height: auto;
+  max-height: 365px;
+  object-fit: contain;
+}
+
+.ru-product-photo figcaption {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.ru-specs {
+  max-width: 900px;
+  margin: 24px 0 0;
+}
+
+.ru-specs > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 16px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ru-product dt {
+  color: var(--muted);
+}
+
+.ru-product dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.ru-model-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  max-width: 880px;
+  gap: 18px;
+}
+
+.ru-model-list dd + dt {
+  margin-top: 10px;
+}
+
+.ru-product #models,
+.ru-product #inquiry {
+  scroll-margin-top: 100px;
+}
+
+@media (max-width: 760px) {
+  .ru-product-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .ru-specs > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

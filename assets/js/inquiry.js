@@ -4,6 +4,7 @@
   document.documentElement.dataset.inquiryReady = "true";
   const language = document.body.dataset.siteLanguage || document.documentElement.lang;
   const strings = {
+    ru: { greeting: "Здравствуйте! Просим сообщить цену и условия поставки.", name: "Имя / компания", destination: "Место доставки", product: "Изделие", model: "Модель / артикул", quantity: "Количество", details: "Требования", optional: "Уточняется", subject: "Запрос цены", page: "Страница", email: "Подготовить письмо", note: "Проверьте текст и отправьте запрос в WhatsApp или в своей почтовой программе. Если приложение не открылось, скопируйте текст ниже и отправьте его на zhengcolin1@gmail.com.", copy: "Текст запроса для копирования", draft: "Черновик запроса" },
     en: { greeting: "Hello, I would like to discuss a fire-protection product requirement.", name: "Name / company", destination: "Destination", product: "Product", quantity: "Estimated quantity", details: "Requirements", optional: "To be confirmed", subject: "Product inquiry", page: "Product page", email: "Open email draft", note: "Review and send your message in WhatsApp or your email app. If an app does not open, copy the inquiry text below and email zhengcolin1@gmail.com.", copy: "Inquiry text to copy", draft: "Inquiry draft" },
     ar: { greeting: "مرحباً، أود مناقشة طلب لمعدات مكافحة الحريق.", name: "الاسم / الشركة", destination: "الوجهة", product: "المنتج", quantity: "الكمية التقديرية", details: "المتطلبات", optional: "تُحدد لاحقاً", subject: "استفسار عن المنتج", page: "صفحة المنتج", email: "فتح مسودة بريد إلكتروني", note: "راجع الرسالة وأرسلها في WhatsApp أو تطبيق البريد. إذا لم يفتح التطبيق، انسخ نص الاستفسار أدناه وأرسله إلى zhengcolin1@gmail.com.", copy: "نص الاستفسار للنسخ", draft: "مسودة الاستفسار" },
     zh: { greeting: "您好，我想咨询以下消防产品需求。", name: "姓名 / 公司", destination: "目的地", product: "产品", quantity: "预计数量", details: "需求", optional: "待确认", subject: "产品询价", page: "产品页面", email: "打开邮件草稿", note: "请在 WhatsApp 或邮件应用中检查并发送消息。如应用未打开，可复制下方询盘文本并发邮件至 zhengcolin1@gmail.com。", copy: "可复制的询盘文本", draft: "询盘草稿" }
@@ -32,12 +33,29 @@
   document.querySelectorAll("[data-inquiry-form]").forEach(form => {
     const note = form.querySelector("[data-inquiry-note]");
     if (note) note.textContent = copy.note;
+    const product = form.querySelector('[name="product"]');
+    const supportsPrefill = form.hasAttribute("data-product-prefill");
+    if (supportsPrefill) {
+      const query = new URLSearchParams(location.search);
+      const selected = Array.from(product.options).find(option => option.dataset.productUrl && option.value === query.get("product"));
+      const model = form.elements.namedItem("model");
+      if (selected) {
+        product.value = selected.value;
+        model.value = query.get("model") || "";
+      }
+      product.addEventListener("change", () => { model.value = ""; });
+      form.querySelectorAll("button[data-inquiry-channel]").forEach(button => { button.disabled = false; });
+    }
     const draft = preview(form, "");
     function message() {
       const data = new FormData(form);
-      const product = form.querySelector('[name="product"]');
-      const selectedProduct = product?.tagName === "SELECT" ? product.selectedOptions[0]?.textContent : data.get("product");
-      return [copy.greeting, "", `${copy.name}: ${data.get("name") || copy.optional}`, `${copy.product}: ${selectedProduct || copy.optional}`, `${copy.destination}: ${data.get("destination") || copy.optional}`, `${copy.quantity}: ${data.get("quantity") || copy.optional}`, `${copy.details}: ${data.get("details") || copy.optional}`, `${copy.page}: ${pageUrl}`].join("\n");
+      const selected = product?.selectedOptions?.[0];
+      const selectedProduct = data.get("product") && (selected?.textContent || data.get("product"));
+      const sourceUrl = selected?.dataset?.productUrl ? new URL(selected.dataset.productUrl, pageUrl).href : pageUrl;
+      const lines = [copy.greeting, "", `${copy.name}: ${data.get("name") || copy.optional}`, `${copy.product}: ${selectedProduct || copy.optional}`];
+      if (supportsPrefill && data.get("model")) lines.push(`${copy.model}: ${data.get("model")}`);
+      lines.push(`${copy.destination}: ${data.get("destination") || copy.optional}`, `${copy.quantity}: ${data.get("quantity") || copy.optional}`, `${copy.details}: ${data.get("details") || copy.optional}`, `${copy.page}: ${sourceUrl}`);
+      return lines.join("\n");
     }
     function update() { draft.value = message(); }
     form.addEventListener("input", update);
@@ -48,13 +66,16 @@
       update();
       const channel = event.submitter?.dataset.inquiryChannel || "whatsapp";
       if (channel === "email") {
-        location.href = mailHref(`${copy.subject}: ${form.querySelector('[name="product"]')?.selectedOptions[0]?.textContent || "CHUANWEI FIRE"}`, draft.value);
+        const title = product?.selectedOptions?.[0]?.textContent || "CHUANWEI FIRE";
+        const model = supportsPrefill && form.elements.namedItem("model").value;
+        location.href = mailHref(`${copy.subject}: ${title}${model ? " — " + model : ""}`, draft.value);
       } else {
         window.open(`https://wa.me/8617326528368?text=${encodeURIComponent(draft.value)}`, "_blank", "noopener");
       }
     });
   });
   if (!document.body.dataset.siteRouteId?.startsWith("product:") && !/\/products\/.+\.html$/.test(location.pathname)) return;
+  if (document.querySelector("#inquiry[data-model-inquiry]")) return;
   const name = document.querySelector("main h1, h1")?.textContent.trim() || "CHUANWEI FIRE";
   const body = [copy.greeting, "", `${copy.product}: ${name}`, `${copy.page}: ${pageUrl}`, "", `${copy.details}:`].join("\n");
   document.querySelectorAll('a[href^="mailto:"]').forEach(link => {

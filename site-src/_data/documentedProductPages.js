@@ -6,7 +6,7 @@ import { productSupplement } from "../lib/product-supplements.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createProductPageRoute, SITE_ORIGIN } from "./siteRoutes.js";
+import { createProductPageRoute, resolveSiteRoute, SITE_ORIGIN, SITE_ROUTES } from "./siteRoutes.js";
 import { createSiteNavigation } from "./navigation.js";
 import { createSeoMetadata } from "./seo.js";
 import { catalogExpansionProducts } from "./catalogExpansion.js";
@@ -58,6 +58,10 @@ export default products.flatMap(product => ["en", "ar"].map(locale => {
     versionedProductImage(source, path.posix.relative(path.posix.dirname(route.outputPath), source))
   ]));
   return {
+    russianConfigurations: Object.fromEntries(Object.entries(SITE_ROUTES)
+      .filter(([, definition]) => definition.locales.ru?.status === 'published'
+        && definition.locales[locale]?.outputPath === route.outputPath && definition.locales[locale].fragment)
+      .map(([id, definition]) => [definition.locales[locale].fragment, resolveSiteRoute(id, 'ru', route.outputPath).href])),
     photos: productPhotos(product.routeId, locale, route.assetPrefix, product.photoSourceFiles),
     supplement: productSupplement(product.routeId, locale, route.assetPrefix),
     product: localizedProduct,
