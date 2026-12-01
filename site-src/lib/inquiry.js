@@ -1,5 +1,12 @@
 // Build-time inquiry drafts. Opening a link never sends a message.
 const draftStrings = {
+  th: {
+    subject: "ขอใบเสนอราคา:", listingGreeting: "สวัสดี ขอสอบถามเกี่ยวกับสินค้าต่อไปนี้",
+    name: "ชื่อ / บริษัท", category: "หมวดสินค้า", page: "หน้าเว็บ",
+    listingDetails: "รุ่น / ขนาด / ข้อต่อ / จำนวน / ปลายทางจัดส่ง (หากทราบ):",
+    greeting: "สวัสดี ขอสอบถามเกี่ยวกับสินค้านี้", product: "สินค้า",
+    productPage: "หน้าสินค้า", details: "ขนาด / จำนวน / ปลายทางจัดส่ง / ความต้องการ:"
+  },
   id: {
     subject: "Permintaan penawaran:", listingGreeting: "Halo, saya ingin meminta penawaran untuk produk berikut.",
     name: "Nama / perusahaan", category: "Kategori produk", page: "Halaman",

@@ -6,8 +6,9 @@ import { indonesianIllustrations } from '../site-src/lib/indonesian-media.js';
 
 const { findAll, findOne, textContent } = DomUtils;
 const locale = process.argv[2] || 'ru';
-assert(['ru', 'id'].includes(locale), 'Expected locale ru or id');
-const isLocalizedDraft = locale === 'ru' ? /[А-ЯЁа-яё]/ : /(?:penawaran|permintaan|produk|jumlah|pesan|peralatan|tujuan|katalog|hubungi|ingin|tim|model:|mohon|tolong)/i;
+assert(['ru', 'id', 'th'].includes(locale), 'Expected locale ru, id or th');
+const thaiScript = /[\u0e01-\u0e5b]/u;
+const isLocalizedDraft = locale === 'th' ? thaiScript : locale === 'ru' ? /[А-ЯЁа-яё]/ : /(?:penawaran|permintaan|produk|jumlah|pesan|peralatan|tujuan|katalog|hubungi|ingin|tim|model:|mohon|tolong)/i;
 const routes = Object.entries(SITE_ROUTES);
 const english = routes.filter(([, route]) => route.locales.en.status === 'published');
 const englishUrls = new Set(english.map(([, route]) => pagePath(route.locales.en.outputPath)));
@@ -36,13 +37,13 @@ function read(file) {
 
 const datePatterns = ['Jan(?:uari|uary)?', 'Feb(?:ruari|ruary)?', 'Mar(?:et|ch)?', 'Apr(?:il)?',
     'May|Mei', 'Jun(?:e|i)?', 'Jul(?:y|i)?', 'Aug(?:ust)?|Agustus', 'Sep(?:t(?:ember)?)?',
-    'Oct(?:ober)?|Oktober', 'Nov(?:ember)?', 'Dec(?:ember)?|Desember'].map(month =>
+    'Oct(?:ober)?|Oktober', 'Nov(?:ember)?', 'Dec(?:ember)?|Desember'].map((month, i) => month + '|' + ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'][i]).map(month =>
     new RegExp(`^(?:(?:${month})\\.? (\\d{1,2}),?|(\\d{1,2}) (?:${month})) (\\d{4})$`, 'i'));
 
 // Compare table values across decimal punctuation and localized date formats.
 function numericValues(cell) {
   const value = textContent(cell).trim();
-  if (locale === 'id' && / \d{4}$/.test(value)) {
+  if (locale !== 'ru' && / \d{4}$/.test(value)) {
     for (const [index, pattern] of datePatterns.entries()) {
       const date = value.match(pattern);
       if (date) return [date[3], String(index + 1), String(Number(date[1] || date[2]))];
@@ -76,11 +77,11 @@ function media(main, file) {
   return names(all(main, 'img'), 'src').map(src => url(src, file).pathname);
 }
 
-function checkIndonesianNavigation(html, file, check) {
+function checkLocalizedNavigation(html, file, check) {
   function checkDestination(value) {
     const target = url(value, file);
     if (target.origin === SITE_ORIGIN && publishedPages.has(pagePath(target))) {
-      check(target.pathname.startsWith('/id/'), 'link leaves Indonesian edition: ' + target.pathname);
+      check(target.pathname.startsWith('/' + locale + '/'), 'link leaves ' + locale + ' edition: ' + target.pathname);
     }
   }
   for (const anchor of all(html, 'a')) {
@@ -112,10 +113,22 @@ for (const [id, route] of routes) {
   assert(localizedFile && fs.existsSync(localizedFile), id + ': localized output missing');
   const localized = read(localizedFile);
   const check = (condition, message) => { if (!condition) failures.push(localizedFile + ': ' + message); };
-  if (locale === 'id') checkIndonesianNavigation(localized.html, localizedFile, check);
+  if (locale === 'id' || locale === 'th') checkLocalizedNavigation(localized.html, localizedFile, check);
   check(localized.html.attribs.lang === locale, 'document language');
   const heading = textContent(first(localized.main, 'h1')).trim();
-  check(locale === 'ru' ? /[А-ЯЁа-яё]/.test(heading) : heading.length > 0, 'localized page title');
+  check(locale === 'ru' ? /[А-ЯЁа-яё]/.test(heading) : locale === 'th' ? thaiScript.test(heading) : heading.length > 0, 'localized page title');
+  if (locale === 'th') {
+    const metadata = all(localized.html, 'meta').find(tag => tag.attribs.name === 'description');
+    check(thaiScript.test(textContent(first(localized.html, 'title'))), 'Thai SEO title');
+    check(thaiScript.test(metadata?.attribs.content || ''), 'Thai SEO description');
+    for (const node of findAll(node => !['script', 'style'].includes(node.name), [localized.main])) {
+      const text = node.children.filter(child => child.type === 'text').map(child => child.data);
+      for (const name of ['alt', 'title', 'placeholder', 'aria-label']) {
+        if (node.attribs[name]) text.push(node.attribs[name]);
+      }
+      check(!text.some(value => /[▁\uFFFD]/u.test(value)), 'translation or encoding artifact');
+    }
+  }
   for (const anchor of all(localized.main, 'a')) {
     const target = url(anchor.attribs.href || '', localizedFile);
     const draft = target.hostname === 'wa.me' ? target.searchParams.get('text')

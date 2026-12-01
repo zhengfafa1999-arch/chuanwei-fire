@@ -43,10 +43,13 @@
     }
     pageUrl.searchParams.delete('lang');
     try { history.replaceState(history.state, '', pageUrl); } catch {}
-  } else if (currentLanguage === 'en' && selectedLanguage() === 'id' && choices.has('id')) {
+  } else if (currentLanguage === 'en') {
     // The unprefixed URL doubles as the original public address for every product.
-    location.replace(counterpart(choices.get('id').href));
-    return;
+    const preference = selectedLanguage();
+    if (['id', 'th'].includes(preference) && choices.has(preference)) {
+      location.replace(counterpart(choices.get(preference).href));
+      return;
+    }
   }
 
   for (const [language, link] of choices) {
@@ -70,6 +73,7 @@
   if (tableWraps.length) {
     const mobileTables = window.matchMedia('(max-width: 780px)');
     const hintsByLanguage = {
+      th: '↔ เลื่อนตารางไปด้านข้างเพื่อดูข้อมูลจำเพาะทั้งหมด',
       id: '↔ Geser tabel ke samping untuk melihat semua spesifikasi',
       ar: '↔ اسحب الجدول أفقياً لعرض جميع المواصفات',
       ru: '↔ Прокрутите таблицу по горизонтали, чтобы увидеть все характеристики'

@@ -5,6 +5,7 @@ import { SITE_ROUTES, resolveSiteRoute } from '../../site-src/_data/siteRoutes.j
 import { russianProducts } from '../../site-src/lib/russian-products.js';
 import { russianInquiryQuery } from '../../site-src/lib/inquiry.js';
 import { indonesianCoupling } from '../../site-src/lib/indonesian-coupling.js';
+import { thaiCoupling } from '../../site-src/lib/thai-coupling.js';
 
 const couplingId = 'product:gost-fire-hose-coupling';
 const collectionId = 'product:catalog-fire-hose-couplings-page-20';
@@ -12,6 +13,11 @@ const modelAnchor = 'configuration-p20-02';
 const russianProduct = new Map(russianProducts.map(product => [product.routeId, product]));
 const find = (root, predicate) => DomUtils.findOne(predicate, root.children);
 const labels = {
+  th: {
+    product: 'สินค้าหรือกลุ่มสินค้า', catalog: 'สินค้าในแค็ตตาล็อก', model: 'รุ่นหรือรหัสสินค้า',
+    quote: 'ขอใบเสนอราคาสำหรับ', details: 'ดูรายละเอียดข้อต่อสายส่งน้ำรุ่น RHC-010 และ RHC-011',
+    marker: 'data-thai-coupling-details', coupling: thaiCoupling.title
+  },
   ru: {
     product: 'Продукт или группа продукции', catalog: 'Изделия по каталогу', model: 'Модель или артикул',
     quote: 'Запросить цену на', details: 'Подробнее о соединительных головках RHC-010 и RHC-011',
@@ -96,8 +102,8 @@ function linkCouplingConfiguration(doc, id, from, context) {
   const card = find(doc, node => node.attribs.id === modelAnchor);
   if (!card) throw new Error('Localized hose coupling collection is missing RHC-010 / RHC-011.');
   // The English card promotes the Russian detail page. The localized row below
-  // already links to the Indonesian detail and its model-specific inquiries.
-  if (context.language === 'id') {
+  // already links to the current language's detail page and model-specific inquiries.
+  if (context.language !== 'ru') {
     const promotion = find(card, node => node.name === 'a' && node.attribs.lang === 'ru');
     if (promotion) DomUtils.removeElement(promotion);
   }

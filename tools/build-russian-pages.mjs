@@ -6,16 +6,20 @@ import { createSiteNavigation, renderSiteHeader } from '../site-src/_data/naviga
 import { createSeoMetadata, renderSeoTags } from '../site-src/_data/seo.js';
 import { translateIndonesian } from '../site-src/lib/indonesian-text.js';
 import { indonesianIllustrations } from '../site-src/lib/indonesian-media.js';
+import { translateThai } from '../site-src/lib/thai-text.js';
 import { versionedProductImage } from '../site-src/lib/public-asset-versions.js';
 import { translateRussian } from '../site-src/lib/russian-text.js';
-import { russianDraftHref, indonesianDraftHref } from './lib/russian-drafts.mjs';
+import { russianDraftHref, indonesianDraftHref, thaiDraftHref } from './lib/russian-drafts.mjs';
 import { addLocalizedModelLinks } from './lib/russian-model-links.mjs';
 
 const language = process.argv[2] || 'ru';
-if (!['ru', 'id'].includes(language)) throw new Error('Unsupported counterpart language: ' + language);
-const languageName = language === 'ru' ? 'Russian' : 'Indonesian';
-const translate = language === 'ru' ? translateRussian : translateIndonesian;
-const localizeDraft = language === 'ru' ? russianDraftHref : indonesianDraftHref;
+const editions = {
+  ru: { languageName: 'Russian', translate: translateRussian, localizeDraft: russianDraftHref },
+  id: { languageName: 'Indonesian', translate: translateIndonesian, localizeDraft: indonesianDraftHref, illustrations: indonesianIllustrations },
+  th: { languageName: 'Thai', translate: translateThai, localizeDraft: thaiDraftHref }
+};
+if (!Object.hasOwn(editions, language)) throw new Error('Unsupported counterpart language: ' + language);
+const { languageName, translate, localizeDraft, illustrations } = editions[language];
 
 const englishPages = Object.entries(SITE_ROUTES).filter(([, route]) => route.locales.en?.status === 'published');
 const byOutput = new Map(englishPages.map(([id, route]) => [route.locales.en.outputPath, id]));
@@ -34,7 +38,7 @@ function localizedReference(reference, source, destination, isPageLink) {
   if (url.origin !== SITE_ORIGIN) return reference;
   let file = decodeURIComponent(url.pathname.slice(1));
   if (!file || file.endsWith('/')) file += 'index.html';
-  const illustration = language === 'id' && indonesianIllustrations.get(file);
+  const illustration = illustrations?.get(file);
   if (illustration) {
     const relative = path.posix.relative(path.posix.dirname(destination), illustration);
     return versionedProductImage(illustration, relative) + url.hash;

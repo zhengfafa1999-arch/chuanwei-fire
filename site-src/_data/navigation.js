@@ -3,12 +3,26 @@ import { flatProducts, productSuffix } from './productDirectory.js';
 import { PRODUCT_BROWSE_GROUPS } from './productBrowseGroups.js';
 import russianNames from '../content/ru/navigation-text.json' with { type: 'json' };
 import indonesianNames from '../content/id/navigation-text.json' with { type: 'json' };
+import thaiNames from '../content/th/navigation-text.json' with { type: 'json' };
 
 const PRIMARY_ROUTE_IDS = ["home", "products", "about", "downloads", "contact"];
-const LANGUAGE_LABELS = { en: "EN", zh: "中", ar: "العربية", ru: "Русский", id: "ID" };
-const LANGUAGE_NAMES = { en: "English", zh: "中文", ar: "العربية", ru: "Русский", id: "Bahasa Indonesia" };
+const LANGUAGE_LABELS = { en: "EN", zh: "中", ar: "العربية", ru: "Русский", id: "ID", th: "ไทย" };
+const LANGUAGE_NAMES = { en: "English", zh: "中文", ar: "العربية", ru: "Русский", id: "Bahasa Indonesia", th: "ภาษาไทย" };
 
 const COPY = {
+  th: {
+    brandTagline: "ผู้ผลิตอุปกรณ์ป้องกันอัคคีภัย",
+    menu: "เปิดเมนูหลัก",
+    primaryLabel: "เมนูหลัก",
+    languageLabel: "เลือกภาษา",
+    quote: "ขอใบเสนอราคา",
+    nav: { home: "หน้าแรก", products: "สินค้า", about: "เกี่ยวกับเรา", downloads: "แค็ตตาล็อกและเอกสาร", contact: "ติดต่อเรา" },
+    fallback: "ดูรุ่นนี้ในแค็ตตาล็อก",
+    backToCategory: "กลับไปยังหมวดสินค้า",
+    productDirectory: "แค็ตตาล็อกสินค้า",
+    viewCategory: "ดูหมวดสินค้า",
+    companyWebsite: "เว็บไซต์บริษัท"
+  },
   id: {
     brandTagline: "Produsen peralatan proteksi kebakaran",
     menu: "Buka menu utama",
@@ -81,7 +95,7 @@ function routeLocale(routeId, locale) {
 }
 
 function menuName(name, locale) {
-  const dictionary = { ru: russianNames, id: indonesianNames }[locale];
+  const dictionary = { ru: russianNames, id: indonesianNames, th: thaiNames }[locale];
   if (!dictionary) return name[locale] || name.en;
   const translated = name[locale] || dictionary[name.en];
   if (!translated) throw new Error(`Missing ${locale} navigation name: ${name.en}`);

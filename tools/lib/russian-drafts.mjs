@@ -1,5 +1,6 @@
 import { SITE_ORIGIN, SITE_ROUTES, resolveSiteRoute } from '../../site-src/_data/siteRoutes.js';
 import { indonesianDraftCopy } from './indonesian-draft-copy.mjs';
+import { thaiDraftCopy } from './thai-draft-copy.mjs';
 
 const fields = {
   'air supply requirement': 'Требования к подаче воздуха', 'cabinet type': 'Тип шкафа', configuration: 'Исполнение',
@@ -168,4 +169,8 @@ export function russianDraftHref(href, context) {
 
 export function indonesianDraftHref(href, context) {
   return localizeDraftHref(href, { ...context, copy: indonesianDraftCopy });
+}
+
+export function thaiDraftHref(href, context) {
+  return localizeDraftHref(href, { ...context, copy: thaiDraftCopy });
 }

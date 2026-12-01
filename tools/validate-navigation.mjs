@@ -83,7 +83,7 @@ for (const [routeId, definition] of Object.entries(SITE_ROUTES)) {
       if (item.status === "fallback") fallbackCount += 1;
     }
     assert(currentLanguageCount === 1, `${target.outputPath} must identify exactly one active language.`);
-    assert(!/href=(['"])[^'"]*\?lang=(?:en|ar|zh)\1/i.test(html), `${target.outputPath} contains an obsolete language query link.`);
+    assert(!/href=(['"])[^'"]*\?lang=(?:en|ar|zh|ru|id|th)\1/i.test(html), `${target.outputPath} contains an obsolete language query link.`);
 
     if (definition.kind === "product") {
       assert((html.match(/data-global-product-footer(?:\s|>)/g) ?? []).length === 1, `${target.outputPath} must contain exactly one standardized product footer.`);

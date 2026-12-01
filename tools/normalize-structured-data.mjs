@@ -11,7 +11,8 @@ const navigationLabels = {
   ar: { home: "الرئيسية", products: "المنتجات" },
   zh: { home: "首页", products: "产品" },
   ru: { home: "Главная", products: "Каталог" },
-  id: { home: "Beranda", products: "Produk" }
+  id: { home: "Beranda", products: "Produk" },
+  th: { home: "หน้าแรก", products: "สินค้า" }
 };
 
 function pageMetadata(html, outputPath, canonical) {

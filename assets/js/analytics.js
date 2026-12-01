@@ -20,6 +20,13 @@
   const storageKey = "chuanweifire.analytics-consent.v1";
   const safePageLocation = `${window.location.origin}${window.location.pathname}`;
   const messages = {
+    th: {
+      title: "อนุญาตให้เก็บสถิติการเข้าชมหรือไม่",
+      body: "หากคุณอนุญาต เราจะใช้ Google Analytics เพื่อเก็บสถิติการเข้าชมและการคลิกลิงก์สอบถามสินค้า เราจะไม่ส่งข้อมูลที่คุณกรอกในแบบฟอร์มให้ Google Analytics",
+      accept: "อนุญาตให้เก็บสถิติ",
+      reject: "ไม่อนุญาต",
+      settings: "ตั้งค่าการเก็บสถิติ"
+    },
     id: {
       title: "Izinkan analisis kunjungan?",
       body: "Dengan izin Anda, Google Analytics mencatat kunjungan dan klik pada tautan permintaan penawaran. Kami tidak mengirimkan isian formulir Anda ke Google Analytics.",

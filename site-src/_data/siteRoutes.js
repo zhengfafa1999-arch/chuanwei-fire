@@ -7,7 +7,7 @@ import { largeKEsfrSeries } from '../lib/large-k-esfr-series.js';
 export const SITE_ORIGIN = "https://chuanweifire.com";
 // These locales are rendered by the original bilingual data templates.
 export const SUPPORTED_LOCALES = ["en", "ar"];
-const MIRRORED_LOCALES = ["ru", "id"];
+const MIRRORED_LOCALES = ["ru", "id", "th"];
 export const FULL_SITE_LOCALES = [...SUPPORTED_LOCALES, ...MIRRORED_LOCALES];
 
 const published = (outputPath) => ({ outputPath, status: "published" });
@@ -198,6 +198,7 @@ export function createHomeRoute(locale) {
       ar: canonicalForTarget(SITE_ROUTES.home.locales.ar),
       ru: canonicalForTarget(SITE_ROUTES.home.locales.ru),
       id: canonicalForTarget(SITE_ROUTES.home.locales.id),
+      th: canonicalForTarget(SITE_ROUTES.home.locales.th),
       "x-default": canonicalForTarget(SITE_ROUTES.home.locales.en)
     },
     languageLinks: {
@@ -205,7 +206,8 @@ export function createHomeRoute(locale) {
       zh: hrefBetween(outputPath, SITE_ROUTES.home.locales.zh, rootBased),
       ar: resolveSiteRoute("home", "ar", outputPath, { rootBased }).href,
       ru: resolveSiteRoute("home", "ru", outputPath, { rootBased }).href,
-      id: resolveSiteRoute("home", "id", outputPath, { rootBased }).href
+      id: resolveSiteRoute("home", "id", outputPath, { rootBased }).href,
+      th: resolveSiteRoute("home", "th", outputPath, { rootBased }).href
     },
     familyHrefs: Object.fromEntries(familyIds.map((familyId) => [familyId, resolveSiteRoute(`category:${familyId}`, destinationLocale, outputPath, { rootBased }).href])),
     coreHrefs: Object.fromEntries(["about", "downloads", "contact"].map((routeId) => [routeId, resolveSiteRoute(routeId, destinationLocale, outputPath, { rootBased }).href]))
@@ -259,7 +261,8 @@ export function createListingPageRoute(routeId, locale) {
       en: resolveSiteRoute(routeId, "en", outputPath).href,
       ar: resolveSiteRoute(routeId, "ar", outputPath).href,
       ru: resolveSiteRoute(routeId, "ru", outputPath).href,
-      id: resolveSiteRoute(routeId, "id", outputPath).href
+      id: resolveSiteRoute(routeId, "id", outputPath).href,
+      th: resolveSiteRoute(routeId, "th", outputPath).href
     }
   };
 }

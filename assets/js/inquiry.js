@@ -4,6 +4,15 @@
   document.documentElement.dataset.inquiryReady = "true";
   const language = document.body.dataset.siteLanguage || document.documentElement.lang;
   const strings = {
+    th: {
+      greeting: "สวัสดี ขอใบเสนอราคาสำหรับอุปกรณ์ป้องกันอัคคีภัยตามรายละเอียดด้านล่าง",
+      name: "ชื่อ / บริษัท", destination: "ปลายทางจัดส่ง", product: "สินค้า",
+      model: "รุ่น / รหัสสินค้า", quantity: "จำนวนโดยประมาณ", details: "ความต้องการ",
+      requiredFields: { name: "กรุณากรอกชื่อของคุณหรือชื่อบริษัท", product: "กรุณาเลือกสินค้าหรือกลุ่มสินค้า" },
+      optional: "รอยืนยัน", subject: "ขอใบเสนอราคา", page: "หน้าสินค้า",
+      email: "เปิดร่างอีเมล", copy: "ข้อความสำหรับคัดลอก", draft: "ร่างข้อความสอบถามสินค้า",
+      note: "ตรวจสอบและส่งข้อความผ่าน WhatsApp หรือแอปอีเมล หากแอปไม่เปิด ให้คัดลอกข้อความด้านล่างแล้วส่งไปที่ zhengcolin1@gmail.com"
+    },
     id: {
       greeting: "Halo, saya ingin meminta penawaran untuk produk proteksi kebakaran berikut.",
       name: "Nama / perusahaan", destination: "Tujuan pengiriman", product: "Produk",

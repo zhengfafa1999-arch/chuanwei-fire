@@ -1,0 +1,18 @@
+{
+  "3.6 m³/h · 40 m · 1.1 kW · 380 V · DN32 inlet": "3.6 m³/h · 40 m · 1.1 kW · 380 V · DN32 ทางเข้า",
+  "DN100 / 4 in · Flanged · ZSFZ100": "DN100 / 4 นิ้ว · แบบหน้าแปลน · ZSFZ100",
+  "DN100 / 4 in · Grooved · ZSFZ100(G)": "DN100 / 4 นิ้ว · แบบร่อง · ZSFZ100(G)",
+  "DN15 / ½ in · DN20 / ¾ in": "DN15 / ½ นิ้ว · DN20 / ¾ นิ้ว",
+  "DN15 / ½ in · K5.6 / K80 · 68°C": "DN15 / ½ นิ้ว · K5.6 / K80 · 68°C",
+  "DN15 · DC24V · normally closed": "DN15 · DC24V · ปกติปิด",
+  "DN15 · K80 Metric · 68°C": "DN15 · K80 ระบบเมตริก · 68°C",
+  "DN150 / 6 in · Flanged · ZSFZ150": "DN150 / 6 นิ้ว · แบบหน้าแปลน · ZSFZ150",
+  "DN150 / 6 in · Grooved · ZSFZ150(G)": "DN150 / 6 นิ้ว · แบบร่อง · ZSFZ150(G)",
+  "DN20 / ¾ in · K8.0 / K115 · 68°C": "DN20 / ¾ นิ้ว · K8.0 / K115 · 68°C",
+  "DN200 / 8 in · Flanged · ZSFZ200": "DN200 / 8 นิ้ว · แบบหน้าแปลน · ZSFZ200",
+  "DN200 / 8 in · Grooved · ZSFZ200(G)": "DN200 / 8 นิ้ว · แบบร่อง · ZSFZ200(G)",
+  "DN250 / 10 in · Flanged · ZSFZ250": "DN250 / 10 นิ้ว · แบบหน้าแปลน · ZSFZ250",
+  "Explosion-proof type · DN50–DN250": "ชนิดป้องกันการระเบิด · DN50–DN250",
+  "R1/2 · 1.6 MPa · pressure signalling": "R1/2 · 1.6 MPa · ส่งสัญญาณแรงดัน",
+  "≤ 15 s (DN ≤ 150) · ≤ 60 s (DN ≥ 200)": "≤ 15 วินาที (DN ≤ 150) · ≤ 60 วินาที (DN ≥ 200)"
+}

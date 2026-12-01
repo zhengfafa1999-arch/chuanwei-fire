@@ -8,9 +8,10 @@ export default function (eleventyConfig) {
   eleventyConfig.addNunjucksShortcode('siteHeader', renderSiteHeader);
   eleventyConfig.addWatchTarget('site-src/content/ru/');
   eleventyConfig.addWatchTarget('site-src/content/id/');
+  eleventyConfig.addWatchTarget('site-src/content/th/');
   eleventyConfig.on('eleventy.after', ({ outputMode }) => {
     if (outputMode !== 'fs') return;
-    for (const locale of ['ru', 'id']) {
+    for (const locale of ['ru', 'id', 'th']) {
       execFileSync(process.execPath, ['tools/build-russian-pages.mjs', locale], { stdio: 'inherit' });
     }
   });
