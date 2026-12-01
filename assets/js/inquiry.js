@@ -4,6 +4,15 @@
   document.documentElement.dataset.inquiryReady = "true";
   const language = document.body.dataset.siteLanguage || document.documentElement.lang;
   const strings = {
+    id: {
+      greeting: "Halo, saya ingin meminta penawaran untuk produk proteksi kebakaran berikut.",
+      name: "Nama / perusahaan", destination: "Tujuan pengiriman", product: "Produk",
+      model: "Model / kode produk", quantity: "Perkiraan jumlah", details: "Kebutuhan",
+      requiredFields: { name: "Masukkan nama Anda atau nama perusahaan.", product: "Pilih produk atau kelompok produk." },
+      optional: "Akan dikonfirmasi", subject: "Permintaan penawaran", page: "Halaman produk",
+      email: "Buka draf email", copy: "Salin teks permintaan", draft: "Draf permintaan penawaran",
+      note: "Periksa pesan Anda lalu kirim melalui WhatsApp atau aplikasi email. Jika aplikasi tidak terbuka, salin teks di bawah ini dan kirim ke zhengcolin1@gmail.com."
+    },
     ru: { greeting: "Здравствуйте! Просим сообщить цену и условия поставки.", name: "Имя / компания", destination: "Место доставки", product: "Изделие", model: "Модель / артикул", quantity: "Количество", details: "Требования", optional: "Уточняется", subject: "Запрос цены", page: "Страница", email: "Подготовить письмо", note: "Проверьте текст и отправьте запрос в WhatsApp или в своей почтовой программе. Если приложение не открылось, скопируйте текст ниже и отправьте его на zhengcolin1@gmail.com.", copy: "Текст запроса для копирования", draft: "Черновик запроса" },
     en: { greeting: "Hello, I would like to discuss a fire-protection product requirement.", name: "Name / company", destination: "Destination", product: "Product", quantity: "Estimated quantity", details: "Requirements", optional: "To be confirmed", subject: "Product inquiry", page: "Product page", email: "Open email draft", note: "Review and send your message in WhatsApp or your email app. If an app does not open, copy the inquiry text below and email zhengcolin1@gmail.com.", copy: "Inquiry text to copy", draft: "Inquiry draft" },
     ar: { greeting: "مرحباً، أود مناقشة طلب لمعدات مكافحة الحريق.", name: "الاسم / الشركة", destination: "الوجهة", product: "المنتج", quantity: "الكمية التقديرية", details: "المتطلبات", optional: "تُحدد لاحقاً", subject: "استفسار عن المنتج", page: "صفحة المنتج", email: "فتح مسودة بريد إلكتروني", note: "راجع الرسالة وأرسلها في WhatsApp أو تطبيق البريد. إذا لم يفتح التطبيق، انسخ نص الاستفسار أدناه وأرسله إلى zhengcolin1@gmail.com.", copy: "نص الاستفسار للنسخ", draft: "مسودة الاستفسار" },
@@ -31,6 +40,20 @@
     return text;
   }
   document.querySelectorAll("[data-inquiry-form]").forEach(form => {
+    // Browser validation follows the browser's UI language, not the page language.
+    if (copy.requiredFields) {
+      for (const field of form.querySelectorAll("[required]")) {
+        const message = copy.requiredFields[field.name];
+        if (!message) continue;
+        field.addEventListener("invalid", () => {
+          if (field.validity.valueMissing) field.setCustomValidity(message);
+        });
+        const clearMessage = () => field.setCustomValidity("");
+        field.addEventListener("input", clearMessage);
+        field.addEventListener("change", clearMessage);
+        form.addEventListener("reset", clearMessage);
+      }
+    }
     const note = form.querySelector("[data-inquiry-note]");
     if (note) note.textContent = copy.note;
     const product = form.querySelector('[name="product"]');

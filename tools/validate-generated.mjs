@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
 import { PRODUCT_BROWSE_GROUPS } from "../site-src/_data/productBrowseGroups.js";
 
 const root = process.cwd();
@@ -154,8 +155,30 @@ assert(chineseHomePage.includes("消防器材箱"), "Chinese homepage is missing
 const detailScript = fs.readFileSync(path.join(root, "assets/js/product-detail.js"), "utf8");
 assert(!detailScript.includes("location.replace"), "Product detail behavior must not redirect an explicitly opened language URL.");
 const navigationScript = fs.readFileSync(path.join(root, "assets/js/site-navigation.js"), "utf8");
-assert(navigationScript.includes('routeId === "home"'), "Shared navigation must preserve legacy homepage query-language links.");
-assert(!navigationScript.includes("storedLanguageLink"), "Shared navigation must not redirect explicit inner-page URLs from a stored preference.");
+function navigationDestination(href, currentLanguage, storedLanguage) {
+  let destination = href;
+  const choices = ['en', 'ar', 'zh', 'ru', 'id'].map(language => ({
+    href: new URL(language === 'en' ? '/index.html' : `/${language}/index.html`, href).href,
+    dataset: { siteLanguageChoice: language }, addEventListener() {}
+  }));
+  vm.runInNewContext(navigationScript, {
+    URL, URLSearchParams,
+    location: { href, replace: target => { destination = target.href; } },
+    history: { replaceState: (_state, _title, target) => { destination = target.href; } },
+    localStorage: { getItem: () => storedLanguage, setItem() {} },
+    document: {
+      body: { dataset: { siteLanguage: currentLanguage } },
+      querySelectorAll: selector => selector === '[data-site-language-choice]' ? choices : [],
+      querySelector: () => null
+    },
+    window: { addEventListener() {} }
+  });
+  return new URL(destination);
+}
+const requestedHome = navigationDestination('https://example.test/?lang=ar', 'en', null);
+assert(requestedHome.pathname === '/ar/index.html', 'Legacy homepage language query must open Arabic.');
+const explicitArabic = 'https://example.test/ar/products/test/';
+assert(navigationDestination(explicitArabic, 'ar', 'id').href === explicitArabic, 'An explicit language path takes precedence over the Indonesian preference.');
 
 const sitemap = fs.readFileSync(path.join(root, "sitemap.xml"), "utf8");
 for (const page of pages) assert(sitemap.includes(`<loc>${page.selfCanonical}</loc>`), `Sitemap is missing ${page.selfCanonical}.`);

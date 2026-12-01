@@ -1,11 +1,76 @@
 (function () {
   "use strict";
 
+  const languageKey = 'chuanwei-site-language';
+  const currentLanguage = document.body.dataset.siteLanguage;
+  const choices = new Map(Array.from(document.querySelectorAll('[data-site-language-choice]'),
+    link => [link.dataset.siteLanguageChoice, link]));
+  const pageUrl = new URL(location.href);
+  const requested = pageUrl.searchParams.get('lang');
+
+  function rememberLanguage(language) {
+    try {
+      localStorage.setItem(languageKey, language);
+      localStorage.setItem('lang', language);
+    } catch {
+      // Explicit links still work when the browser disables local storage.
+    }
+  }
+
+  function selectedLanguage() {
+    try { return localStorage.getItem(languageKey); } catch { return null; }
+  }
+
+  function counterpart(href) {
+    const target = new URL(href, location.href);
+    const routeParams = new URLSearchParams(target.search);
+    const current = new URL(location.href);
+    for (const [key, value] of current.searchParams) {
+      if (key !== 'lang' && !routeParams.has(key)) target.searchParams.append(key, value);
+    }
+    // A model-specific fallback can supply its own configuration fragment.
+    if (!target.hash) target.hash = current.hash;
+    return target;
+  }
+
+  if (choices.has(requested)) {
+    rememberLanguage(requested);
+    if (requested !== currentLanguage) {
+      const target = counterpart(choices.get(requested).href);
+      target.searchParams.set('lang', requested);
+      location.replace(target);
+      return;
+    }
+    pageUrl.searchParams.delete('lang');
+    try { history.replaceState(history.state, '', pageUrl); } catch {}
+  } else if (currentLanguage === 'en' && selectedLanguage() === 'id' && choices.has('id')) {
+    // The unprefixed URL doubles as the original public address for every product.
+    location.replace(counterpart(choices.get('id').href));
+    return;
+  }
+
+  for (const [language, link] of choices) {
+    const routeHref = link.href;
+    function updateDestination() {
+      const target = counterpart(routeHref);
+      // Carry an explicit choice even when opening the link in a new tab or from a file.
+      target.searchParams.set('lang', language);
+      link.href = target.href;
+    }
+    link.addEventListener('pointerdown', updateDestination);
+    link.addEventListener('contextmenu', updateDestination);
+    link.addEventListener('click', () => {
+      updateDestination();
+      rememberLanguage(language);
+    });
+  }
+
   // Keep the hint outside the scrolling area so it stays visible at either edge.
   const tableWraps = [...document.querySelectorAll('.pdp-table-wrap, .av-table-wrap')];
   if (tableWraps.length) {
     const mobileTables = window.matchMedia('(max-width: 780px)');
     const hintsByLanguage = {
+      id: '↔ Geser tabel ke samping untuk melihat semua spesifikasi',
       ar: '↔ اسحب الجدول أفقياً لعرض جميع المواصفات',
       ru: '↔ Прокрутите таблицу по горизонтали, чтобы увидеть все характеристики'
     };
@@ -90,30 +155,6 @@
       window.scrollTo({ top: window.scrollY + target.getBoundingClientRect().top - margin, behavior: 'instant' });
     });
   });
-
-  const languageKey = "chuanwei-site-language";
-  const currentLanguage = document.body.dataset.siteLanguage;
-  const routeId = document.body.dataset.siteRouteId;
-  const requestedLanguage = new URLSearchParams(window.location.search).get("lang");
-  const requestedLanguageLink = requestedLanguage && document.querySelector(`[data-site-language-choice="${requestedLanguage}"]`);
-  if (routeId === "home" && requestedLanguageLink && requestedLanguage !== currentLanguage) {
-    localStorage.setItem(languageKey, requestedLanguage);
-    localStorage.setItem("lang", requestedLanguage);
-    window.location.replace(requestedLanguageLink.href);
-    return;
-  }
-
-  document.querySelectorAll("[data-site-language-choice]").forEach((link) => {
-    link.addEventListener("click", () => {
-      localStorage.setItem(languageKey, link.dataset.siteLanguageChoice);
-      localStorage.setItem("lang", link.dataset.siteLanguageChoice);
-    });
-  });
-
-  if (!localStorage.getItem(languageKey) && currentLanguage) {
-    localStorage.setItem(languageKey, currentLanguage);
-    localStorage.setItem("lang", currentLanguage);
-  }
 
   const toggle = document.querySelector("[data-nav-toggle]");
   const navigation = document.querySelector("[data-site-nav]");

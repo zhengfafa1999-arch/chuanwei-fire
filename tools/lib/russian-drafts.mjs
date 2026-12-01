@@ -1,4 +1,5 @@
 import { SITE_ORIGIN, SITE_ROUTES, resolveSiteRoute } from '../../site-src/_data/siteRoutes.js';
+import { indonesianDraftCopy } from './indonesian-draft-copy.mjs';
 
 const fields = {
   'air supply requirement': 'Требования к подаче воздуха', 'cabinet type': 'Тип шкафа', configuration: 'Исполнение',
@@ -88,13 +89,14 @@ function pageUrl(value, context) {
   const page = source.origin + source.pathname;
   const id = englishPage.get(page) || (page === context.sourceCanonical ? context.routeId : undefined);
   if (!id) return value;
-  const target = resolveSiteRoute(id, 'ru', SITE_ROUTES[id].locales.ru.outputPath).canonical;
+  const locale = context.copy.locale;
+  const target = resolveSiteRoute(id, locale, SITE_ROUTES[id].locales[locale].outputPath).canonical;
   return target + source.search + source.hash;
 }
 
 function translated(value, context) {
   value = value.replaceAll('&amp;', '&');
-  if (phrases[value]) return phrases[value];
+  if (context.copy.phrases[value]) return context.copy.phrases[value];
   return context.translate(value);
 }
 
@@ -102,25 +104,26 @@ function translateField(part, context) {
   if (/^https?:\/\//.test(part)) return pageUrl(part, context);
   const matched = part.match(/^([^:]+):\s*(.*)$/);
   if (!matched) return translated(part, context);
+  const { locale, fields, placeholders } = context.copy;
   const label = fields[matched[1].toLowerCase()];
-  if (!label) throw new Error('Missing Russian inquiry field: ' + matched[1]);
+  if (!label) throw new Error('Missing ' + locale + ' inquiry field: ' + matched[1]);
   let value = matched[2];
   if (/^https?:\/\//.test(value)) value = pageUrl(value, context);
   else if (value.startsWith('[') && value.endsWith(']')) {
     const placeholder = value.slice(1,-1);
-    if (!Object.hasOwn(placeholders, placeholder)) throw new Error('Missing Russian inquiry placeholder: ' + placeholder);
+    if (!Object.hasOwn(placeholders, placeholder)) throw new Error('Missing ' + locale + ' inquiry placeholder: ' + placeholder);
     value = '[' + placeholders[placeholder] + ']';
   } else if (value && !/^[A-Z0-9()./° -]+$/.test(value)) value = translated(value, context);
   return label + ':' + (value ? ' ' + value : '');
 }
 
 function translateLine(line, context) {
-  if (!line || /[А-Яа-яЁё]/.test(line)) return line;
-  if (phrases[line]) return phrases[line];
+  if (!line || (context.copy.locale === 'ru' && /[А-Яа-яЁё]/.test(line))) return line;
+  if (context.copy.phrases[line]) return context.copy.phrases[line];
   const request = line.match(/^Hello, (?:I am interested in |I need a quotation for |I need )(.+?)(?:\.(?:\s+|$)|$)(.*)$/);
   if (request) {
     const product = request[1].replace(/^(?:your|the|an?) /i, '');
-    const head = 'Здравствуйте! Прошу прислать предложение.\nИзделие: ' + translated(product, context);
+    const head = context.copy.introduction + translated(product, context);
     return head + (request[2] ? '\n' + translateLine(request[2], context) : '');
   }
   const note = line.match(/^(.*?)(?:\.\s+)(Please .*\.)$/);
@@ -131,7 +134,7 @@ function translateLine(line, context) {
 }
 
 /** Localize the draft without changing the selected sales channel or recipient. */
-export function russianDraftHref(href, context) {
+function localizeDraftHref(href, context) {
   if (!/^(?:mailto:|https?:\/\/wa\.me\/)/i.test(href)) return href;
   const url = new URL(href);
   for (const key of ['text', 'body', 'subject']) {
@@ -141,8 +144,8 @@ export function russianDraftHref(href, context) {
     if (key === 'subject') {
       const product = source.match(/^Product inquiry: (.+)$/);
       const alarm = source.match(/^Wet Alarm Check Valve Assembly Inquiry — (.+)$/);
-      replacement = product ? 'Запрос на изделие: ' + translated(product[1], context)
-        : alarm ? phrases['Wet Alarm Check Valve Assembly Inquiry'] + ' — ' + alarm[1]
+      replacement = product ? context.copy.subject + ': ' + translated(product[1], context)
+        : alarm ? context.copy.phrases['Wet Alarm Check Valve Assembly Inquiry'] + ' — ' + alarm[1]
         : translated(source, context);
     } else {
       replacement = source.split(/\r?\n/).map(line => translateLine(line.trim(), context)).join('\n');
@@ -151,4 +154,18 @@ export function russianDraftHref(href, context) {
   }
   url.search = url.search.replace(/\+/g, '%20');
   return url.href;
+}
+
+const russianDraftCopy = {
+  locale: 'ru', subject: 'Запрос на изделие',
+  introduction: 'Здравствуйте! Прошу прислать предложение.\nИзделие: ',
+  fields, placeholders, phrases
+};
+
+export function russianDraftHref(href, context) {
+  return localizeDraftHref(href, { ...context, copy: russianDraftCopy });
+}
+
+export function indonesianDraftHref(href, context) {
+  return localizeDraftHref(href, { ...context, copy: indonesianDraftCopy });
 }

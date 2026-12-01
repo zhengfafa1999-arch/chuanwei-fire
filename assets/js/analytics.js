@@ -20,6 +20,13 @@
   const storageKey = "chuanweifire.analytics-consent.v1";
   const safePageLocation = `${window.location.origin}${window.location.pathname}`;
   const messages = {
+    id: {
+      title: "Izinkan analisis kunjungan?",
+      body: "Dengan izin Anda, Google Analytics mencatat kunjungan dan klik pada tautan permintaan penawaran. Kami tidak mengirimkan isian formulir Anda ke Google Analytics.",
+      accept: "Izinkan analisis",
+      reject: "Tolak analisis",
+      settings: "Pengaturan analisis"
+    },
     en: {
       title: "Choose how we measure visits",
       body: "With your permission, Google Analytics measures visits and clicks on inquiry links. We do not send your inquiry form answers to Analytics.",

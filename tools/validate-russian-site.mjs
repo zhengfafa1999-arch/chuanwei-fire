@@ -2,11 +2,17 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { parseDocument, DomUtils } from 'htmlparser2';
 import { SITE_ORIGIN, SITE_ROUTES } from '../site-src/_data/siteRoutes.js';
+import { indonesianIllustrations } from '../site-src/lib/indonesian-media.js';
 
 const { findAll, findOne, textContent } = DomUtils;
+const locale = process.argv[2] || 'ru';
+assert(['ru', 'id'].includes(locale), 'Expected locale ru or id');
+const isLocalizedDraft = locale === 'ru' ? /[А-ЯЁа-яё]/ : /(?:penawaran|permintaan|produk|jumlah|pesan|peralatan|tujuan|katalog|hubungi|ingin|tim|model:|mohon|tolong)/i;
 const routes = Object.entries(SITE_ROUTES);
 const english = routes.filter(([, route]) => route.locales.en.status === 'published');
 const englishUrls = new Set(english.map(([, route]) => pagePath(route.locales.en.outputPath)));
+const publishedPages = new Set(routes.flatMap(([, route]) => Object.values(route.locales)
+  .filter(target => target.status === 'published').map(target => pagePath(target.outputPath))));
 const failures = [];
 const all = (root, tag) => findAll(node => node.name === tag, [root]);
 const first = (root, tag) => findOne(node => node.name === tag, [root]);
@@ -28,10 +34,21 @@ function read(file) {
   return { html, main };
 }
 
-// Translation may change decimal punctuation, whitespace and word order.
-// Compare the actual numerical values inside each source table row.
+const datePatterns = ['Jan(?:uari|uary)?', 'Feb(?:ruari|ruary)?', 'Mar(?:et|ch)?', 'Apr(?:il)?',
+    'May|Mei', 'Jun(?:e|i)?', 'Jul(?:y|i)?', 'Aug(?:ust)?|Agustus', 'Sep(?:t(?:ember)?)?',
+    'Oct(?:ober)?|Oktober', 'Nov(?:ember)?', 'Dec(?:ember)?|Desember'].map(month =>
+    new RegExp(`^(?:(?:${month})\\.? (\\d{1,2}),?|(\\d{1,2}) (?:${month})) (\\d{4})$`, 'i'));
+
+// Compare table values across decimal punctuation and localized date formats.
 function numericValues(cell) {
-  return (textContent(cell).replace(/\u00a0|\u202f/g, ' ')
+  const value = textContent(cell).trim();
+  if (locale === 'id' && / \d{4}$/.test(value)) {
+    for (const [index, pattern] of datePatterns.entries()) {
+      const date = value.match(pattern);
+      if (date) return [date[3], String(index + 1), String(Number(date[1] || date[2]))];
+    }
+  }
+  return (value.replace(/\u00a0|\u202f/g, ' ')
       .replace(/(?<=\d) (?=\d{3}(?:\D|$))/g, '')
       .replace(/(?<=\d),(?=\d)/g, '.')
       .match(/\d+(?:\.\d+)?/g) || []).sort();
@@ -59,6 +76,31 @@ function media(main, file) {
   return names(all(main, 'img'), 'src').map(src => url(src, file).pathname);
 }
 
+function checkIndonesianNavigation(html, file, check) {
+  function checkDestination(value) {
+    const target = url(value, file);
+    if (target.origin === SITE_ORIGIN && publishedPages.has(pagePath(target))) {
+      check(target.pathname.startsWith('/id/'), 'link leaves Indonesian edition: ' + target.pathname);
+    }
+  }
+  for (const anchor of all(html, 'a')) {
+    if ('data-site-language-choice' in anchor.attribs || !anchor.attribs.href) continue;
+    checkDestination(anchor.attribs.href);
+    const target = url(anchor.attribs.href, file);
+    if (target.protocol !== 'mailto:' && target.hostname !== 'wa.me') continue;
+    const draft = target.searchParams.get('body') || target.searchParams.get('text') || '';
+    for (const linkedPage of draft.match(/https?:\/\/[^\s]+/gu) || []) checkDestination(linkedPage);
+  }
+  for (const option of all(html, 'option')) {
+    if (option.attribs['data-product-url']) checkDestination(option.attribs['data-product-url']);
+  }
+}
+
+function expectedImage(pathname) {
+  const localizedImage = locale === 'id' && indonesianIllustrations.get(pathname.slice(1));
+  return localizedImage ? '/' + localizedImage : pathname;
+}
+
 function documentLinks(main, file) {
   return all(main, 'a').map(anchor => url(anchor.attribs.href || '', file))
     .filter(target => /\.(?:png|jpe?g|pdf|webp|zip|docx?|xlsx?)$/i.test(target.pathname))
@@ -66,47 +108,49 @@ function documentLinks(main, file) {
 }
 
 for (const [id, route] of routes) {
-  const ruFile = route.locales.ru?.outputPath;
-  assert(ruFile && fs.existsSync(ruFile), id + ': Russian output missing');
-  const ru = read(ruFile);
-  const check = (condition, message) => { if (!condition) failures.push(ruFile + ': ' + message); };
-  check(ru.html.attribs.lang === 'ru', 'document language');
-  check(/[А-ЯЁа-яё]/.test(textContent(first(ru.main, 'h1'))), 'Russian page title');
-  for (const anchor of all(ru.main, 'a')) {
-    const target = url(anchor.attribs.href || '', ruFile);
+  const localizedFile = route.locales[locale]?.outputPath;
+  assert(localizedFile && fs.existsSync(localizedFile), id + ': localized output missing');
+  const localized = read(localizedFile);
+  const check = (condition, message) => { if (!condition) failures.push(localizedFile + ': ' + message); };
+  if (locale === 'id') checkIndonesianNavigation(localized.html, localizedFile, check);
+  check(localized.html.attribs.lang === locale, 'document language');
+  const heading = textContent(first(localized.main, 'h1')).trim();
+  check(locale === 'ru' ? /[А-ЯЁа-яё]/.test(heading) : heading.length > 0, 'localized page title');
+  for (const anchor of all(localized.main, 'a')) {
+    const target = url(anchor.attribs.href || '', localizedFile);
     const draft = target.hostname === 'wa.me' ? target.searchParams.get('text')
       : target.protocol === 'mailto:' ? target.searchParams.get('body') : null;
     if (draft) {
-      check(/[А-ЯЁа-яё]/.test(draft), 'inquiry draft is not in Russian');
+      check(isLocalizedDraft.test(draft), 'untranslated inquiry draft');
       check(!/(?:Hello|Quotation inquiry|Dear sales|Could you please|Please quote|Product page:|Destination:)/i.test(draft), 'untranslated text in inquiry draft');
     }
     if (target.origin !== SITE_ORIGIN || anchor.attribs.hreflang) continue;
-    if (englishUrls.has(pagePath(target))) failures.push(ruFile + ': link to English content ' + target.pathname);
+    if (englishUrls.has(pagePath(target))) failures.push(localizedFile + ': link to English content ' + target.pathname);
   }
   if (route.locales.en.status !== 'published') continue;
   const enFile = route.locales.en.outputPath;
   const en = read(enFile);
-  const links = all(en.html, 'a').filter(a => a.attribs['data-site-language-choice'] === 'ru');
-  check(links.length === 1 && pagePath(url(links[0].attribs.href, enFile)) === pagePath(ruFile), 'counterpart from English');
-  const returning = all(ru.html, 'a').filter(a => a.attribs['data-site-language-choice'] === 'en');
-  check(returning.length === 1 && pagePath(url(returning[0].attribs.href, ruFile)) === pagePath(enFile), 'counterpart to English');
-  consume(names(all(ru.main, 'section'), 'id'), names(all(en.main, 'section'), 'id'), id + ': missing section');
+  const links = all(en.html, 'a').filter(a => a.attribs['data-site-language-choice'] === locale);
+  check(links.length === 1 && pagePath(url(links[0].attribs.href, enFile)) === pagePath(localizedFile), 'counterpart from English');
+  const returning = all(localized.html, 'a').filter(a => a.attribs['data-site-language-choice'] === 'en');
+  check(returning.length === 1 && pagePath(url(returning[0].attribs.href, localizedFile)) === pagePath(enFile), 'counterpart to English');
+  consume(names(all(localized.main, 'section'), 'id'), names(all(en.main, 'section'), 'id'), id + ': missing section');
   for (const tag of ['h2', 'h3', 'table', 'tr', 'td', 'dl', 'dd']) {
-    check(all(ru.main, tag).length >= all(en.main, tag).length, 'missing ' + tag + ' elements');
+    check(all(localized.main, tag).length >= all(en.main, tag).length, 'missing ' + tag + ' elements');
   }
-  consume(tableValues(ru.main), tableValues(en.main), id + ': source table row not preserved');
-  consume(all(ru.main, 'dd').map(dd => numericValues(dd).join('|')), all(en.main, 'dd').map(dd => numericValues(dd).join('|')), id + ': specification values');
-  consume(media(ru.main, ruFile), media(en.main, enFile), id + ': missing product or document image');
-  consume(documentLinks(ru.main, ruFile), documentLinks(en.main, enFile), id + ': missing original document or photo link');
+  consume(tableValues(localized.main), tableValues(en.main), id + ': source table row not preserved');
+  consume(all(localized.main, 'dd').map(dd => numericValues(dd).join('|')), all(en.main, 'dd').map(dd => numericValues(dd).join('|')), id + ': specification values');
+  consume(media(localized.main, localizedFile), media(en.main, enFile).map(expectedImage), id + ': missing product or document image');
+  consume(documentLinks(localized.main, localizedFile), documentLinks(en.main, enFile), id + ': missing original document or photo link');
 
-  // Long English sentences repeated verbatim under a Russian heading indicate
+  // Long English sentences repeated verbatim under a localized heading indicate
   // an incomplete translation. Company names and standalone model codes are fine.
   const visible = node => textContent(node).replace(/\s+/gu, ' ').trim();
   const sourceParagraphs = new Set(all(en.main, 'p').map(visible).filter(p => /(?:\b[a-z]+\b\W*){5}/i.test(p)));
-  for (const paragraph of all(ru.main, 'p').map(visible)) {
+  for (const paragraph of all(localized.main, 'p').map(visible)) {
     if (sourceParagraphs.has(paragraph)) failures.push(id + ': untouched English paragraph: ' + paragraph.slice(0, 100));
   }
 }
 
 assert.equal(failures.length, 0, failures.join('\n') + '\nTotal: ' + failures.length);
-console.log(`Russian coverage passed: ${english.length} complete English counterparts, ${routes.length} Russian pages, with sections, tables, photos, original documents and navigation verified.`);
+console.log(`${locale} coverage passed: ${english.length} complete English counterparts, ${routes.length} localized pages, with sections, tables, photos, original documents and navigation verified.`);

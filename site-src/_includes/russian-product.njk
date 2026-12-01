@@ -7,9 +7,9 @@
         <p class="ru-product-lead">{{ product.description }}</p>
         <p class="ru-models">{{ product.modelCodes | join(" / ") }}</p>
         {% if product.models.length == 1 %}
-        <a class="btn" href="{{ entry.contactHref }}{{ product.models[0].inquiryQuery }}">Запросить цену на {{ product.models[0].code }}</a>
+        <a class="btn" href="{{ entry.contactHref }}{{ product.models[0].inquiryQuery }}">{{ entry.copy.quote }} {{ product.models[0].code }}</a>
         {% else %}
-        <a class="btn" href="#models">Выбрать модель</a>
+        <a class="btn" href="#models">{{ entry.copy.choose }}</a>
         {% endif %}
       </div>
       <figure class="ru-product-photo">
@@ -22,14 +22,14 @@
   <section class="section">
     <div class="container">
       {% if product.specs %}
-      <h2>Технические характеристики</h2>
+      <h2>{{ entry.copy.specs }}</h2>
       <dl class="ru-specs">
         {% for label, value in product.specs %}
         <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
         {% endfor %}
       </dl>
       {% else %}
-      <h2 id="models">Модели и размеры</h2>
+      <h2 id="models">{{ entry.copy.sizes }}</h2>
       <div class="ru-model-list">
         {% for model in product.models %}
         <section class="info-card">
@@ -39,7 +39,7 @@
             <dt>{{ header }}</dt><dd>{{ model.cells[loop.index0] }}</dd>
             {% endfor %}
           </dl>
-          <a class="btn navy" href="{{ entry.contactHref }}{{ model.inquiryQuery }}">Запросить цену на {{ model.code }}</a>
+          <a class="btn navy" href="{{ entry.contactHref }}{{ model.inquiryQuery }}">{{ entry.copy.quote }} {{ model.code }}</a>
         </section>
         {% endfor %}
       </div>
@@ -50,12 +50,12 @@
   <section id="inquiry" class="section soft" data-model-inquiry>
     <div class="container{% if product.detailImage %} ru-product-layout{% endif %}">
       <div>
-        <h2>Что указать в запросе</h2>
+        <h2>{{ entry.copy.inquiry }}</h2>
         <p class="ru-request-details">{{ product.requestDetails }}</p>
         {% if product.models.length == 1 %}
-        <a class="btn navy" href="{{ entry.contactHref }}{{ product.models[0].inquiryQuery }}">Подготовить запрос</a>
+        <a class="btn navy" href="{{ entry.contactHref }}{{ product.models[0].inquiryQuery }}">{{ entry.copy.prepare }}</a>
         {% else %}
-        <a class="btn navy" href="#models">Выбрать модель для запроса</a>
+        <a class="btn navy" href="#models">{{ entry.copy.chooseQuote }}</a>
         {% endif %}
       </div>
       {% if product.detailImage %}

@@ -2,12 +2,26 @@ import { SITE_ROUTES, assetPrefixFor, resolveSiteRoute } from "./siteRoutes.js";
 import { flatProducts, productSuffix } from './productDirectory.js';
 import { PRODUCT_BROWSE_GROUPS } from './productBrowseGroups.js';
 import russianNames from '../content/ru/navigation-text.json' with { type: 'json' };
+import indonesianNames from '../content/id/navigation-text.json' with { type: 'json' };
 
 const PRIMARY_ROUTE_IDS = ["home", "products", "about", "downloads", "contact"];
-const LANGUAGE_LABELS = { en: "EN", zh: "中", ar: "العربية", ru: "Русский" };
-const LANGUAGE_NAMES = { en: "English", zh: "中文", ar: "العربية", ru: "Русский" };
+const LANGUAGE_LABELS = { en: "EN", zh: "中", ar: "العربية", ru: "Русский", id: "ID" };
+const LANGUAGE_NAMES = { en: "English", zh: "中文", ar: "العربية", ru: "Русский", id: "Bahasa Indonesia" };
 
 const COPY = {
+  id: {
+    brandTagline: "Produsen peralatan proteksi kebakaran",
+    menu: "Buka menu utama",
+    primaryLabel: "Navigasi utama",
+    languageLabel: "Pilih bahasa",
+    quote: "Minta penawaran",
+    nav: { home: "Beranda", products: "Produk", about: "Tentang Kami", downloads: "Katalog dan Dokumen", contact: "Kontak" },
+    fallback: "buka model ini di katalog",
+    backToCategory: "Kembali ke kategori produk",
+    productDirectory: "Katalog produk",
+    viewCategory: "Lihat kategori",
+    companyWebsite: "Situs perusahaan"
+  },
   en: {
     brandTagline: "Fire protection equipment manufacturer",
     menu: "Open main navigation",
@@ -67,25 +81,24 @@ function routeLocale(routeId, locale) {
 }
 
 function menuName(name, locale) {
-  if (locale !== 'ru') return name[locale] || name.en;
-  if (name.ru) return name.ru;
-  const translated = russianNames[name.en];
-  if (!translated) throw new Error(`Missing Russian navigation name: ${name.en}`);
+  const dictionary = { ru: russianNames, id: indonesianNames }[locale];
+  if (!dictionary) return name[locale] || name.en;
+  const translated = name[locale] || dictionary[name.en];
+  if (!translated) throw new Error(`Missing ${locale} navigation name: ${name.en}`);
   return translated;
 }
 
-// A model presented as a configuration in the English assortment may have
-// its own Russian product page. Use that page throughout the product menu.
-const russianConfigurationRoutes = new Map(Object.entries(SITE_ROUTES)
-  .filter(([, route]) => route.locales.en?.status === 'fallback' && route.locales.en.fragment && route.locales.ru?.status === 'published')
+// A configuration in the English catalog can have a dedicated localized page.
+const configurationRoutes = new Map(Object.entries(SITE_ROUTES)
+  .filter(([, route]) => route.locales.en?.status === 'fallback' && route.locales.en.fragment)
   .map(([id, route]) => [route.locales.en.outputPath + '#' + route.locales.en.fragment, id]));
 
 function productMenuHref(product, family, locale, from) {
   if (product.inquiry) return resolveSiteRoute(family.routeId, routeLocale(family.routeId, locale), from).href + '#series-' + product.seriesId;
-  if (locale === 'ru' && product.anchor) {
+  if (product.anchor) {
     const key = SITE_ROUTES[product.routeId].locales.en.outputPath + '#' + product.anchor;
-    const modelRoute = russianConfigurationRoutes.get(key);
-    if (modelRoute) return resolveSiteRoute(modelRoute, locale, from).href;
+    const modelRoute = configurationRoutes.get(key);
+    if (SITE_ROUTES[modelRoute]?.locales[locale]?.status === 'published') return resolveSiteRoute(modelRoute, locale, from).href;
   }
   return resolveSiteRoute(product.routeId, routeLocale(product.routeId, locale), from).href + productSuffix(product);
 }

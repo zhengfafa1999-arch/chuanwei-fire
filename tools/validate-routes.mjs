@@ -32,7 +32,7 @@ function listFormalHtml(directory = root) {
 
 const publishedOutputs = [];
 for (const [routeId, route] of Object.entries(SITE_ROUTES)) {
-  assert(route.locales.ru?.status === 'published', `Route '${routeId}' needs a dedicated Russian page.`);
+  for (const locale of ['ru', 'id']) assert(route.locales[locale]?.status === 'published', `Route '${routeId}' needs a dedicated '${locale}' page.`);
   for (const locale of FULL_SITE_LOCALES) {
     const target = route.locales[locale];
     assert(target, `Route '${routeId}' is missing an explicit '${locale}' target or fallback.`);

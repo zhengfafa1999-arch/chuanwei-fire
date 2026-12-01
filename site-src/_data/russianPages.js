@@ -1,19 +1,34 @@
 import { SITE_ORIGIN, SITE_ROUTES, assetPrefixFor, resolveSiteRoute } from './siteRoutes.js';
 import { createSiteNavigation } from './navigation.js';
 import { createSeoMetadata } from './seo.js';
+import { indonesianCoupling } from '../lib/indonesian-coupling.js';
 import { russianProducts } from '../lib/russian-products.js';
 
 // The English catalog groups these GOST models on a larger page. Keep their
 // existing Russian detail URL in addition to the full Russian catalog counterpart.
 const product = russianProducts.find(item => item.routeId === 'product:gost-fire-hose-coupling');
-const { routeId, title, description, image } = product;
-const outputPath = SITE_ROUTES[routeId].locales.ru.outputPath;
-export default [{
-  routeId, product, outputPath,
-  assetPrefix: assetPrefixFor(outputPath),
-  contactHref: resolveSiteRoute('contact', 'ru', outputPath).href,
-  seo: createSeoMetadata(routeId, 'ru', {
-    title: title + ' | CHUANWEI FIRE', description, image: new URL(image, SITE_ORIGIN).href
-  }),
-  navigation: createSiteNavigation(routeId, 'ru', outputPath)
-}];
+const copy = {
+  ru: {
+    skip: 'Перейти к содержанию', quote: 'Запросить цену на', choose: 'Выбрать модель',
+    specs: 'Технические характеристики', sizes: 'Модели и размеры', inquiry: 'Что указать в запросе',
+    prepare: 'Подготовить запрос', chooseQuote: 'Выбрать модель для запроса'
+  },
+  id: {
+    skip: 'Langsung ke konten', quote: 'Minta penawaran untuk', choose: 'Pilih model',
+    specs: 'Spesifikasi teknis', sizes: 'Model dan ukuran', inquiry: 'Informasi untuk permintaan penawaran',
+    prepare: 'Siapkan permintaan penawaran', chooseQuote: 'Pilih model untuk penawaran'
+  }
+};
+export default Object.entries({ ru: product, id: indonesianCoupling }).map(([language, product]) => {
+  const { routeId, title, description, image } = product;
+  const outputPath = SITE_ROUTES[routeId].locales[language].outputPath;
+  return {
+    language, copy: copy[language], routeId, product, outputPath,
+    assetPrefix: assetPrefixFor(outputPath),
+    contactHref: resolveSiteRoute('contact', language, outputPath).href,
+    seo: createSeoMetadata(routeId, language, {
+      title: title + ' | CHUANWEI FIRE', description, image: new URL(image, SITE_ORIGIN).href
+    }),
+    navigation: createSiteNavigation(routeId, language, outputPath)
+  };
+});

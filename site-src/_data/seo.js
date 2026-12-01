@@ -1,7 +1,7 @@
 import { SITE_ROUTES, resolveSiteRoute } from "./siteRoutes.js";
 
-const HREFLANG_BY_LOCALE = Object.freeze({ en: "en", zh: "zh-CN", ar: "ar", ru: "ru" });
-const OPEN_GRAPH_LOCALE_BY_LOCALE = Object.freeze({ en: "en_US", zh: "zh_CN", ar: "ar_AR", ru: "ru_RU" });
+const HREFLANG_BY_LOCALE = Object.freeze({ en: "en", zh: "zh-CN", ar: "ar", ru: "ru", id: "id" });
+const OPEN_GRAPH_LOCALE_BY_LOCALE = Object.freeze({ en: "en_US", zh: "zh_CN", ar: "ar_AR", ru: "ru_RU", id: "id_ID" });
 
 function requireText(value, field, routeId, locale) {
   const normalized = String(value ?? "").trim();
@@ -45,7 +45,7 @@ export function createSeoMetadata(routeId, locale, { title, description, image, 
       hreflang: HREFLANG_BY_LOCALE[alternateLocale] ?? alternateLocale,
       href: resolveSiteRoute(routeId, alternateLocale, candidate.outputPath).canonical
     }));
-  const xDefault = alternates.find((alternate) => alternate.locale === "en")?.href ?? canonical;
+  const xDefault = alternates.find((alternate) => alternate.locale === "en")?.href ?? alternates[0].href;
 
   return Object.freeze({
     routeId,

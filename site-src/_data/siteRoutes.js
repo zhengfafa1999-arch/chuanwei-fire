@@ -7,7 +7,8 @@ import { largeKEsfrSeries } from '../lib/large-k-esfr-series.js';
 export const SITE_ORIGIN = "https://chuanweifire.com";
 // These locales are rendered by the original bilingual data templates.
 export const SUPPORTED_LOCALES = ["en", "ar"];
-export const FULL_SITE_LOCALES = [...SUPPORTED_LOCALES, "ru"];
+const MIRRORED_LOCALES = ["ru", "id"];
+export const FULL_SITE_LOCALES = [...SUPPORTED_LOCALES, ...MIRRORED_LOCALES];
 
 const published = (outputPath) => ({ outputPath, status: "published" });
 const fallback = (outputPath, fragment = "") => ({ outputPath, fragment, status: "fallback" });
@@ -125,15 +126,14 @@ const sourceRoutes = {
   }]))
 };
 
-// Site-wide Russian URLs follow the language-neutral route ID, including when
-// the original English filename is in a Chinese-named product directory.
+// Mirrored editions use the route ID even when the English filename is in Chinese.
 export const SITE_ROUTES = Object.fromEntries(Object.entries(sourceRoutes).map(([routeId, route]) => {
-  if (route.locales.ru) return [routeId, route];
+  const locales = { ...route.locales };
   const slug = routeId.split(':')[1];
-  const outputPath = route.kind === 'core'
-    ? 'ru/' + route.locales.en.outputPath
-    : `ru/${route.kind === 'category' ? 'categories' : 'products'}/${slug}/index.html`;
-  return [routeId, { ...route, locales: { ...route.locales, ru: published(outputPath) } }];
+  const suffix = route.kind === 'core' ? locales.en.outputPath
+    : `${route.kind === 'category' ? 'categories' : 'products'}/${slug}/index.html`;
+  for (const locale of MIRRORED_LOCALES) locales[locale] ??= published(`${locale}/${suffix}`);
+  return [routeId, { ...route, locales }];
 }));
 
 function canonicalFor(outputPath) {
@@ -197,13 +197,15 @@ export function createHomeRoute(locale) {
       "zh-CN": canonicalForTarget(SITE_ROUTES.home.locales.zh),
       ar: canonicalForTarget(SITE_ROUTES.home.locales.ar),
       ru: canonicalForTarget(SITE_ROUTES.home.locales.ru),
+      id: canonicalForTarget(SITE_ROUTES.home.locales.id),
       "x-default": canonicalForTarget(SITE_ROUTES.home.locales.en)
     },
     languageLinks: {
       en: resolveSiteRoute("home", "en", outputPath, { rootBased }).href,
       zh: hrefBetween(outputPath, SITE_ROUTES.home.locales.zh, rootBased),
       ar: resolveSiteRoute("home", "ar", outputPath, { rootBased }).href,
-      ru: resolveSiteRoute("home", "ru", outputPath, { rootBased }).href
+      ru: resolveSiteRoute("home", "ru", outputPath, { rootBased }).href,
+      id: resolveSiteRoute("home", "id", outputPath, { rootBased }).href
     },
     familyHrefs: Object.fromEntries(familyIds.map((familyId) => [familyId, resolveSiteRoute(`category:${familyId}`, destinationLocale, outputPath, { rootBased }).href])),
     coreHrefs: Object.fromEntries(["about", "downloads", "contact"].map((routeId) => [routeId, resolveSiteRoute(routeId, destinationLocale, outputPath, { rootBased }).href]))
@@ -256,7 +258,8 @@ export function createListingPageRoute(routeId, locale) {
     languageLinks: {
       en: resolveSiteRoute(routeId, "en", outputPath).href,
       ar: resolveSiteRoute(routeId, "ar", outputPath).href,
-      ru: resolveSiteRoute(routeId, "ru", outputPath).href
+      ru: resolveSiteRoute(routeId, "ru", outputPath).href,
+      id: resolveSiteRoute(routeId, "id", outputPath).href
     }
   };
 }

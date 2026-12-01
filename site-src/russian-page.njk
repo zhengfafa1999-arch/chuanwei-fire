@@ -7,8 +7,8 @@ permalink: "{{ entry.outputPath }}"
 eleventyExcludeFromCollections: true
 ---
 <!doctype html>
-<!-- GENERATED FILE. Edit the Russian product data and product template. -->
-<html lang="ru" dir="ltr">
+<!-- GENERATED FILE. Edit the localized product data and product template. -->
+<html lang="{{ entry.language }}" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,8 +21,8 @@ eleventyExcludeFromCollections: true
   <script defer src="{{ entry.assetPrefix }}assets/js/site-navigation.js"></script>
   <script defer src="{{ entry.assetPrefix }}assets/js/inquiry.js"></script>
 </head>
-<body data-site-language="ru" data-site-route-id="{{ entry.routeId }}">
-  <a class="skip-link" href="#main">Перейти к содержанию</a>
+<body data-site-language="{{ entry.language }}" data-site-route-id="{{ entry.routeId }}">
+  <a class="skip-link" href="#main">{{ entry.copy.skip }}</a>
   {% include "site-header.njk" %}
   <main id="main">
     {% set product = entry.product %}

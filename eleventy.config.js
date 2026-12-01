@@ -7,10 +7,12 @@ export default function (eleventyConfig) {
   eleventyConfig.addNunjucksShortcode("seoTags", renderSeoTags);
   eleventyConfig.addNunjucksShortcode('siteHeader', renderSiteHeader);
   eleventyConfig.addWatchTarget('site-src/content/ru/');
+  eleventyConfig.addWatchTarget('site-src/content/id/');
   eleventyConfig.on('eleventy.after', ({ outputMode }) => {
     if (outputMode !== 'fs') return;
-    // The Russian pages mirror the final English markup, including legacy pages.
-    execFileSync(process.execPath, ['tools/build-russian-pages.mjs'], { stdio: 'inherit' });
+    for (const locale of ['ru', 'id']) {
+      execFileSync(process.execPath, ['tools/build-russian-pages.mjs', locale], { stdio: 'inherit' });
+    }
   });
 
   return {

@@ -2,6 +2,7 @@
   const finder = document.querySelector('[data-product-finder]');
   if (!finder) return;
   const labels = {
+    id: { reference: 'Foto referensi: ', page: 'Halaman {page} dari {pages}', count: '{count} produk' },
     en: { reference: 'Reference photo: ', page: 'Page {page} of {pages}', count: '{count} products' },
     ar: { reference: 'صورة مرجعية: ', page: 'الصفحة {page} / {pages}', count: '{count} منتجات' },
     ru: { reference: 'Справочное фото: ', page: 'Страница {page} из {pages}', count: 'Найдено: {count}' }

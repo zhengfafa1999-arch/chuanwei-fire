@@ -11,7 +11,8 @@
     };
     const openModal = (src, alt) => {
       modalImage.src = src;
-      modalImage.alt = alt || (document.documentElement.lang === 'ru' ? 'Изображение изделия' : 'Product image');
+      const imageLabels = { id: 'Gambar produk', ru: 'Изображение изделия' };
+      modalImage.alt = alt || imageLabels[document.documentElement.lang] || 'Product image';
       modal.classList.add("open");
       document.body.style.overflow = "hidden";
       closeButton.focus();

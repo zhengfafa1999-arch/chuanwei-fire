@@ -33,6 +33,8 @@ for (const definition of Object.values(SITE_ROUTES)) {
 }
 
 const problems = [];
+// The same catalog menu appears on every page and references the same anchors.
+const fragmentResults = new Map();
 let imageCount = 0;
 let internalReferenceCount = 0;
 let externalBlankCount = 0;
@@ -73,10 +75,14 @@ for (const outputPath of pages) {
       continue;
     }
     if (resolved.fragment && linkedPath.endsWith(".html")) {
-      const linkedHtml = fs.readFileSync(linkedPath, "utf8");
       const decodedFragment = decodeURIComponent(resolved.fragment);
-      const escaped = decodedFragment.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      if (!new RegExp(`(?:id|name)=["']${escaped}["']`, "i").test(linkedHtml)) {
+      const key = linkedPath + "#" + decodedFragment;
+      if (!fragmentResults.has(key)) {
+        const linkedHtml = fs.readFileSync(linkedPath, "utf8");
+        const escaped = decodedFragment.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        fragmentResults.set(key, new RegExp(`(?:id|name)=["']${escaped}["']`, "i").test(linkedHtml));
+      }
+      if (!fragmentResults.get(key)) {
         problems.push(`${outputPath}: missing fragment target (${href})`);
       }
     }

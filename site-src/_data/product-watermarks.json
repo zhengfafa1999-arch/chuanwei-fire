@@ -11676,12 +11676,207 @@
       ],
       "protectedProductPixelsOverlaid": 0,
       "quality": 85
+    },
+    {
+      "path": "assets/products/alibaba-20261023/grooved-concentric-reducers/features-id.webp",
+      "masterPath": ".watermark-backups/site-assets-original/alibaba-20261023/grooved-concentric-reducers/features-id.webp",
+      "originalSha256": "edfd94c29c8f23b3e873c8bc303a9e87ae654e016372e28cbcd5d723cd9934c7",
+      "watermarkedSha256": "2935e22039acb53be28aa54dfe5908ee45bc25b0a82f772f0e745ed25238a8a2",
+      "originalBytes": 49278,
+      "bytes": 34538,
+      "width": 750,
+      "height": 1000,
+      "format": "WEBP",
+      "centerTone": "dark",
+      "cornerTone": "dark",
+      "placements": [
+        {
+          "layer": "corner",
+          "box": [
+            385,
+            968,
+            737,
+            987
+          ],
+          "fontSize": 20,
+          "alpha": 176
+        },
+        {
+          "layer": "diagonal",
+          "box": [
+            306,
+            13,
+            737,
+            247
+          ],
+          "fontSize": 56,
+          "alpha": 64
+        }
+      ],
+      "protectedProductPixelsOverlaid": 0,
+      "quality": 85
+    },
+    {
+      "path": "assets/products/alibaba-20261023/grooved-equal-tees/features-id.webp",
+      "masterPath": ".watermark-backups/site-assets-original/alibaba-20261023/grooved-equal-tees/features-id.webp",
+      "originalSha256": "70ac3f74ac8eaff12fc21e9dd39bf899e88afcc4d7fb63c3a29caa370506e8a0",
+      "watermarkedSha256": "10e0d9d840b43fa03092cf3495e7e500dab0bfdcd16a4c0bb1d86d383eed8ea8",
+      "originalBytes": 57404,
+      "bytes": 38512,
+      "width": 750,
+      "height": 1000,
+      "format": "WEBP",
+      "centerTone": "dark",
+      "cornerTone": "dark",
+      "placements": [
+        {
+          "layer": "corner",
+          "box": [
+            385,
+            968,
+            737,
+            987
+          ],
+          "fontSize": 20,
+          "alpha": 176
+        },
+        {
+          "layer": "diagonal",
+          "box": [
+            306,
+            13,
+            737,
+            247
+          ],
+          "fontSize": 56,
+          "alpha": 64
+        }
+      ],
+      "protectedProductPixelsOverlaid": 0,
+      "quality": 85
+    },
+    {
+      "path": "assets/products/alibaba-20261023/grooved-flange-adapters/features-id.webp",
+      "masterPath": ".watermark-backups/site-assets-original/alibaba-20261023/grooved-flange-adapters/features-id.webp",
+      "originalSha256": "bed3356fed895ff18da722dc607aed769c6f4f62eec048f1df5066736b3e19a3",
+      "watermarkedSha256": "6a1449e125df994988143c785f2241d35473818ca604588425e9d6b34d081c70",
+      "originalBytes": 56380,
+      "bytes": 38512,
+      "width": 750,
+      "height": 1000,
+      "format": "WEBP",
+      "centerTone": "dark",
+      "cornerTone": "dark",
+      "placements": [
+        {
+          "layer": "corner",
+          "box": [
+            385,
+            968,
+            737,
+            987
+          ],
+          "fontSize": 20,
+          "alpha": 176
+        },
+        {
+          "layer": "diagonal",
+          "box": [
+            292,
+            573,
+            723,
+            807
+          ],
+          "fontSize": 56,
+          "alpha": 64
+        }
+      ],
+      "protectedProductPixelsOverlaid": 0,
+      "quality": 85
+    },
+    {
+      "path": "assets/products/alibaba-20261023/horizontal-single-stage-fire-pumps/features-id.webp",
+      "masterPath": ".watermark-backups/site-assets-original/alibaba-20261023/horizontal-single-stage-fire-pumps/features-id.webp",
+      "originalSha256": "bce44e5bf19699e490e18ead73a315c66da72df0f6c7204929abb923d3ba5311",
+      "watermarkedSha256": "04b8b0e2a1b05ee3332c0fe96205372bccc50e1635cb8759869ec7bee65cc179",
+      "originalBytes": 97846,
+      "bytes": 62180,
+      "width": 750,
+      "height": 1000,
+      "format": "WEBP",
+      "centerTone": "light",
+      "cornerTone": "dark",
+      "placements": [
+        {
+          "layer": "corner",
+          "box": [
+            385,
+            968,
+            737,
+            987
+          ],
+          "fontSize": 20,
+          "alpha": 176
+        },
+        {
+          "layer": "diagonal",
+          "box": [
+            306,
+            13,
+            737,
+            247
+          ],
+          "fontSize": 56,
+          "alpha": 64
+        }
+      ],
+      "protectedProductPixelsOverlaid": 0,
+      "quality": 85
+    },
+    {
+      "path": "assets/products/alibaba-20261023/threaded-mechanical-tees/features-id.webp",
+      "masterPath": ".watermark-backups/site-assets-original/alibaba-20261023/threaded-mechanical-tees/features-id.webp",
+      "originalSha256": "41c89349f1c71c87bd213e8becb592c3484800feff84798c20a63475fd3207a3",
+      "watermarkedSha256": "dbed1a710f15a9fe9571035cfc63f67bcc577912c6d950332b3aa2b2f4fdd5b3",
+      "originalBytes": 45644,
+      "bytes": 32144,
+      "width": 750,
+      "height": 1000,
+      "format": "WEBP",
+      "centerTone": "dark",
+      "cornerTone": "dark",
+      "placements": [
+        {
+          "layer": "corner",
+          "box": [
+            385,
+            968,
+            737,
+            987
+          ],
+          "fontSize": 20,
+          "alpha": 176
+        },
+        {
+          "layer": "diagonal",
+          "box": [
+            306,
+            13,
+            737,
+            247
+          ],
+          "fontSize": 56,
+          "alpha": 64
+        }
+      ],
+      "protectedProductPixelsOverlaid": 0,
+      "quality": 85
     }
   ],
   "centerText": "CHUANWEI FIRE",
   "cornerText": "CHUANWEI FIRE · chuanweifire.com",
   "authorization": "User requested all newly added website product images be checked and watermarked on 2026-10-10.",
-  "count": 300,
+  "count": 305,
   "excluded": [
     "assets/products/sprinkler-trim/double-layer-escutcheon-640.webp",
     "assets/products/sprinkler-trim/double-layer-escutcheon-1600.webp",

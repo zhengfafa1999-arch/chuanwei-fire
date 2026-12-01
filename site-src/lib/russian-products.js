@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { russianInquiryQuery } from './inquiry.js';
+import { coupling, couplingModels } from './gost-coupling.js';
 import { withReviewedProductMedia } from './reviewed-product-media.js';
 
 function readProductData(file) {
@@ -8,20 +9,6 @@ function readProductData(file) {
 
 const hydrant = withReviewedProductMedia(readProductData('preserved-products/russian-pattern-hydrant.json'));
 const connection = withReviewedProductMedia(readProductData('documented-products/russian-pattern-fire-department-connection.json'));
-const catalogs = readProductData('catalog-expansion.json');
-const couplingSeries = catalogs.series.find(series => series.routeId === 'product:catalog-fire-hose-couplings-page-20');
-const coupling = couplingSeries.items.find(item => item.key === 'p20-02');
-
-// Keep each reference paired with its own sizes from the source catalog row.
-const couplingModels = coupling.sourceOptions.map(option => {
-  const fields = /^(?<code>[^:]+): inlet (?<inches>[\d.]+) in GOST; outlet (?<millimetres>\d+) mm$/.exec(option)?.groups;
-  if (!fields) throw new Error(`Review Russian GOST coupling dimensions for updated catalog entry: ${option}`);
-  return {
-    code: fields.code,
-    cells: [`${fields.inches.replace('.', ',')}″ ГОСТ`, `${fields.millimetres} мм`]
-  };
-});
-
 function localizePressure(value) {
   return value.replace(/(\d)\.(\d)/g, '$1,$2').replace('MPa', 'МПа').replace('bar', 'бар');
 }
@@ -82,7 +69,9 @@ const products = [
     imageCaption: 'Иллюстрация исполнения из каталога',
     modelHeaders: ['Размер соединения на входе', 'Выходной диаметр'],
     requestDetails: 'Укажите модель, количество и место поставки. Для подбора приложите чертёж или фото ответной головки и сообщите рабочее давление. Материал и совместимость проверим для выбранного исполнения.',
-    models: couplingModels
+    models: couplingModels.map(({ code, inches, millimetres }) => ({
+      code, cells: [`${inches.replace('.', ',')}″ ГОСТ`, `${millimetres} мм`]
+    }))
   }
 ];
 

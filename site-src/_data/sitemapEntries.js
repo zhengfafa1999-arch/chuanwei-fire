@@ -16,7 +16,7 @@ for (const [routeId, definition] of Object.entries(SITE_ROUTES)) {
       locale,
       canonical,
       alternates,
-      xDefault: alternates.en || canonical,
+      xDefault: alternates.en || Object.values(alternates)[0],
       priority: routeId === "home" ? "1.0" : definition.kind === "core" ? "0.9" : "0.8"
     });
   }
