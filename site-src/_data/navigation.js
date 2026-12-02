@@ -4,12 +4,26 @@ import { PRODUCT_BROWSE_GROUPS } from './productBrowseGroups.js';
 import russianNames from '../content/ru/navigation-text.json' with { type: 'json' };
 import indonesianNames from '../content/id/navigation-text.json' with { type: 'json' };
 import thaiNames from '../content/th/navigation-text.json' with { type: 'json' };
+import vietnameseNames from '../content/vi/navigation-text.json' with { type: 'json' };
 
 const PRIMARY_ROUTE_IDS = ["home", "products", "about", "downloads", "contact"];
-const LANGUAGE_LABELS = { en: "EN", zh: "中", ar: "العربية", ru: "Русский", id: "ID", th: "ไทย" };
-const LANGUAGE_NAMES = { en: "English", zh: "中文", ar: "العربية", ru: "Русский", id: "Bahasa Indonesia", th: "ภาษาไทย" };
+const LANGUAGE_LABELS = { en: "EN", zh: "中", ar: "العربية", ru: "Русский", id: "ID", th: "ไทย", vi: "VI" };
+const LANGUAGE_NAMES = { en: "English", zh: "中文", ar: "العربية", ru: "Русский", id: "Bahasa Indonesia", th: "ภาษาไทย", vi: "Tiếng Việt" };
 
 const COPY = {
+  vi: {
+    brandTagline: "Nhà sản xuất thiết bị phòng cháy chữa cháy",
+    menu: "Mở menu chính",
+    primaryLabel: "Điều hướng chính",
+    languageLabel: "Chọn ngôn ngữ",
+    quote: "Yêu cầu báo giá",
+    nav: { home: "Trang chủ", products: "Sản phẩm", about: "Giới thiệu", downloads: "Danh mục và tài liệu", contact: "Liên hệ" },
+    fallback: "xem mẫu này trong danh mục",
+    backToCategory: "Quay lại nhóm sản phẩm",
+    productDirectory: "Danh mục sản phẩm",
+    viewCategory: "Xem nhóm sản phẩm",
+    companyWebsite: "Trang web công ty"
+  },
   th: {
     brandTagline: "ผู้ผลิตอุปกรณ์ป้องกันอัคคีภัย",
     menu: "เปิดเมนูหลัก",
@@ -95,7 +109,7 @@ function routeLocale(routeId, locale) {
 }
 
 function menuName(name, locale) {
-  const dictionary = { ru: russianNames, id: indonesianNames, th: thaiNames }[locale];
+  const dictionary = { ru: russianNames, id: indonesianNames, th: thaiNames, vi: vietnameseNames }[locale];
   if (!dictionary) return name[locale] || name.en;
   const translated = name[locale] || dictionary[name.en];
   if (!translated) throw new Error(`Missing ${locale} navigation name: ${name.en}`);

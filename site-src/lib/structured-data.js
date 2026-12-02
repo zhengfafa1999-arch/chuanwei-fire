@@ -2,7 +2,7 @@ import { SITE_ORIGIN, SITE_ROUTES, resolveSiteRoute } from "../_data/siteRoutes.
 
 const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
 const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
-const LANGUAGE_TAGS = Object.freeze({ en: "en", ar: "ar", zh: "zh-CN", ru: "ru", id: "id", th: "th" });
+const LANGUAGE_TAGS = Object.freeze({ en: "en", ar: "ar", zh: "zh-CN", ru: "ru", id: "id", th: "th", vi: "vi" });
 
 function requireText(value, field) {
   if (typeof value !== "string" || !value.trim()) throw new Error(`Structured data requires ${field}.`);

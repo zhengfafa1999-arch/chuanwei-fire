@@ -20,6 +20,13 @@
   const storageKey = "chuanweifire.analytics-consent.v1";
   const safePageLocation = `${window.location.origin}${window.location.pathname}`;
   const messages = {
+    vi: {
+      title: "Bạn có cho phép thu thập số liệu truy cập không?",
+      body: "Nếu bạn đồng ý, chúng tôi sẽ dùng Google Analytics để thống kê lượt truy cập và lượt nhấp vào liên kết hỏi hàng. Nội dung bạn điền vào biểu mẫu sẽ không được gửi đến Google Analytics.",
+      accept: "Cho phép thống kê",
+      reject: "Từ chối",
+      settings: "Cài đặt thống kê"
+    },
     th: {
       title: "อนุญาตให้เก็บสถิติการเข้าชมหรือไม่",
       body: "หากคุณอนุญาต เราจะใช้ Google Analytics เพื่อเก็บสถิติการเข้าชมและการคลิกลิงก์สอบถามสินค้า เราจะไม่ส่งข้อมูลที่คุณกรอกในแบบฟอร์มให้ Google Analytics",

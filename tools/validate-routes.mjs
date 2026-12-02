@@ -32,7 +32,7 @@ function listFormalHtml(directory = root) {
 
 const publishedOutputs = [];
 for (const [routeId, route] of Object.entries(SITE_ROUTES)) {
-  for (const locale of ['ru', 'id', 'th']) assert(route.locales[locale]?.status === 'published', `Route '${routeId}' needs a dedicated '${locale}' page.`);
+  for (const locale of ['ru', 'id', 'th', 'vi']) assert(route.locales[locale]?.status === 'published', `Route '${routeId}' needs a dedicated '${locale}' page.`);
   for (const locale of FULL_SITE_LOCALES) {
     const target = route.locales[locale];
     assert(target, `Route '${routeId}' is missing an explicit '${locale}' target or fallback.`);
@@ -65,6 +65,7 @@ const arabicHome = createHomeRoute("ar");
 assert(englishHome.languageLinks.ar === "ar/index.html", "English homepage Arabic link is incorrect.");
 assert(englishHome.languageLinks.zh === "zh/index.html", "English homepage Chinese link is incorrect.");
 assert(englishHome.languageLinks.th === "th/index.html", "English homepage Thai link is incorrect.");
+assert(englishHome.languageLinks.vi === "vi/index.html", "English homepage Vietnamese link is incorrect.");
 assert(englishHome.languageCanonicals["zh-CN"] === "https://chuanweifire.com/zh/", "Chinese homepage canonical is incorrect.");
 assert(englishHome.languageCanonicals["x-default"] === englishHome.languageCanonicals.en, "Homepage x-default must match English.");
 assert(arabicHome.languageLinks.en === "../index.html", "Arabic homepage English link must be relative to its own file.");

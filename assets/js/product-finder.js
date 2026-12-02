@@ -2,6 +2,7 @@
   const finder = document.querySelector('[data-product-finder]');
   if (!finder) return;
   const labels = {
+    vi: { reference: 'Ảnh tham khảo: ', page: 'Trang {page} trên {pages}', count: '{count} sản phẩm' },
     id: { reference: 'Foto referensi: ', page: 'Halaman {page} dari {pages}', count: '{count} produk' },
     th: { reference: 'ภาพอ้างอิง: ', page: 'หน้า {page} จาก {pages}', count: 'สินค้า {count} รายการ' },
     en: { reference: 'Reference photo: ', page: 'Page {page} of {pages}', count: '{count} products' },
@@ -17,7 +18,7 @@
   let activeType = '';
   const pageSize = Number(finder.dataset.pageSize) || 12;
   let page = 1, pageCount = 1;
-  const normalize = value => value.normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f\u0670\u2066-\u2069]/g, '').toLowerCase().replace(/\b([a-z][a-z0-9]*)[-–—](?=\d)/g, '$1').replace(/[-–—]/g, ' ').replace(/\bdn\s+(?=\d)/g, 'dn');
+  const normalize = value => value.normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f\u0670\u2066-\u2069]/g, '').toLowerCase().replace(/đ/g, 'd').replace(/\b([a-z][a-z0-9]*)[-–—](?=\d)/g, '$1').replace(/[-–—]/g, ' ').replace(/\bdn\s+(?=\d)/g, 'dn');
   // SEARCH MATCHER START
   const matchEntry = (item, tokens, includeRelated = true) => {
     if (!tokens.length) return { item, related: null };

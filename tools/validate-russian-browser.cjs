@@ -8,10 +8,18 @@ const { chromium } = require("playwright");
 const root = path.resolve(__dirname, "..");
 const origin = "https://chuanweifire.com";
 const locale = process.argv[2] || "ru";
-assert(["ru", "id", "th"].includes(locale), "Expected locale ru, id or th");
+assert(["ru", "id", "th", "vi"].includes(locale), "Expected locale ru, id, th or vi");
 const languageLink = `[data-site-language-choice="${locale}"]`;
-const thai = locale === "th";
-const customer = thai ? "ทดสอบ & บริษัท" : locale === "ru" ? "Проверка & компания" : "Uji & Mitra";
+const copy = {
+  ru: { customer: "Проверка & компания", pageTwo: /Страница 2 из \d+/, search: "гидрант", quantity: "Количество: 20", grooved: /желобчат|грувлок|муфтов/i },
+  id: { customer: "Uji & Mitra", pageTwo: /Halaman 2 dari \d+/, search: "hidran", quantity: "Perkiraan jumlah: 20", grooved: /alur/i,
+    requiredName: "Masukkan nama Anda atau nama perusahaan.", requiredProduct: "Pilih produk atau kelompok produk." },
+  th: { customer: "ทดสอบ & บริษัท", pageTwo: /หน้า 2 จาก \d+/, search: "หัวจ่ายน้ำ", quantity: "จำนวนโดยประมาณ: 20", grooved: /ร่อง/,
+    requiredName: "กรุณากรอกชื่อของคุณหรือชื่อบริษัท", requiredProduct: "กรุณาเลือกสินค้าหรือกลุ่มสินค้า", caption: /ส่วนประกอบ/ },
+  vi: { customer: "Kiểm tra & Đối tác", pageTwo: /Trang 2 trên \d+/, search: "trụ nước", quantity: "Số lượng dự kiến: 20", grooved: /rãnh/i,
+    requiredName: "Vui lòng nhập tên của bạn hoặc tên công ty.", requiredProduct: "Vui lòng chọn sản phẩm hoặc nhóm sản phẩm.", caption: /cấu tạo/i }
+}[locale];
+const { customer } = copy;
 const models = [
   ["russian-pattern-hydrant", "CW-RU-AG-2V"],
   ["russian-pattern-fire-department-connection", "65-16K-65"],
@@ -63,15 +71,15 @@ async function runViewport(browser, width) {
     await page.goto(origin + "/");
     await page.locator(languageLink).click();
     await assertLayout(page, "home");
-    if (locale === "id" || thai) {
+    if (copy.requiredName) {
       for (const entry of [`/${locale}/`, `/${locale}/contact.html`]) {
         await page.goto(origin + entry);
         const form = page.locator("[data-inquiry-form]");
         const name = form.locator('[name="name"]');
         const product = form.locator('[name="product"]');
         await form.locator('[data-inquiry-channel="email"]').click();
-        assert.equal(await name.evaluate(field => field.validationMessage), thai ? "กรุณากรอกชื่อของคุณหรือชื่อบริษัท" : "Masukkan nama Anda atau nama perusahaan.");
-        assert.equal(await product.evaluate(field => field.validationMessage), thai ? "กรุณาเลือกสินค้าหรือกลุ่มสินค้า" : "Pilih produk atau kelompok produk.");
+        assert.equal(await name.evaluate(field => field.validationMessage), copy.requiredName);
+        assert.equal(await product.evaluate(field => field.validationMessage), copy.requiredProduct);
         await name.fill(customer);
         await product.selectOption({ index: 1 });
         assert(await form.evaluate(element => element.checkValidity()));
@@ -88,7 +96,7 @@ async function runViewport(browser, width) {
     const firstName = await cards.first().locator("h3").textContent();
     await page.locator("[data-page-next]:visible").first().click();
     assert.notEqual(await cards.first().locator("h3").textContent(), firstName);
-    assert.match(await page.locator("[data-page-label]:visible").first().textContent(), thai ? /หน้า 2 จาก \d+/ : locale === "ru" ? /Страница 2 из \d+/ : /Halaman 2 dari \d+/);
+    assert.match(await page.locator("[data-page-label]:visible").first().textContent(), copy.pageTwo);
     await page.locator("[data-page-prev]:visible").first().click();
     assert.equal(await cards.first().locator("h3").textContent(), firstName);
     for (const family of ["hoses-nozzles-couplings", "fire-alarm-systems"]) {
@@ -97,7 +105,7 @@ async function runViewport(browser, width) {
       assert.deepEqual(await cards.evaluateAll(nodes => [...new Set(nodes.map(n => n.closest('[data-family]').dataset.family))]), [family]);
     }
     await page.locator("[data-finder-reset]").click();
-    await page.locator("#product-search").fill(thai ? "หัวจ่ายน้ำ" : locale === "ru" ? "гидрант" : "hidran");
+    await page.locator("#product-search").fill(copy.search);
     assert(await cards.count() > 0, "Localized product-name search failed");
     await page.locator("#product-search").fill("XYZ-00000");
     await page.locator("[data-finder-empty]").waitFor({ state: "visible" });
@@ -134,7 +142,7 @@ async function runViewport(browser, width) {
       assert.equal(wa.origin + wa.pathname, "https://wa.me/8617326528368");
       const body = mail.searchParams.get("body");
       assert.equal(wa.searchParams.get("text"), body);
-      assert(body.includes(title) && body.includes(code) && body.includes(customer) && body.includes(thai ? "จำนวนโดยประมาณ: 20" : locale === "ru" ? "Количество: 20" : "Perkiraan jumlah: 20"));
+      assert(body.includes(title) && body.includes(code) && body.includes(customer) && body.includes(copy.quantity));
       assert(body.includes(`/${locale}/products/${slug}/`));
       assert(mail.searchParams.get("subject").includes(code));
       await page.goto(origin + `/${locale}/products.html`);
@@ -162,7 +170,7 @@ async function runViewport(browser, width) {
     await page.locator('[data-alarm-preview="ZSFZ150(G)"]').click();
     const selection = page.locator('[data-alarm-selection] bdi').first();
     assert.match(await selection.textContent(), /ZSFZ150\(G\)/);
-    assert.match(await selection.textContent(), thai ? /ร่อง/ : locale === "ru" ? /желобчат|грувлок|муфтов/i : /alur/i);
+    assert.match(await selection.textContent(), copy.grooved);
     if (locale === "id") {
       await page.goto(origin + "/id/products/indonesian-pattern-hydrant/");
       await assertLayout(page, "Indonesian hydrant");
@@ -181,10 +189,10 @@ async function runViewport(browser, width) {
         await figure.evaluate(img => img.decode());
       }
     }
-    if (thai) {
-      await page.goto(origin + "/th/products/grooved-equal-tees/");
+    if (copy.caption) {
+      await page.goto(origin + `/${locale}/products/grooved-equal-tees/`);
       await page.locator('.pdp-gallery__thumb').filter({ has: page.locator('img[src*="/features.webp"]') }).click();
-      assert.match(await page.locator('#galleryCaption').innerText(), /ส่วนประกอบ/);
+      assert.match(await page.locator('#galleryCaption').innerText(), copy.caption);
       await page.locator('#galleryMain').evaluate(img => img.decode());
     }
     assert.deepEqual(errors, []);
@@ -248,7 +256,7 @@ async function checkLanguagePreference(browser, base) {
     await language(locale);
     assert.equal(await page.locator('[name=model]').inputValue(), 'CW-ID-WB-2');
     assert.equal(new URL(page.url()).hash, '#inquiry');
-    if (thai) {
+    if (locale === "th" || locale === "vi") {
       await page.locator('[data-site-language-choice="id"]').click();
       await language('id');
       await page.locator(languageLink).click();
@@ -279,7 +287,7 @@ async function checkLanguagePreference(browser, base) {
   const browser = await chromium.launch(process.env.EDGE_PATH ? { executablePath: process.env.EDGE_PATH } : { channel: "msedge" });
   try {
     for (const width of [1440, 390]) await runViewport(browser, width);
-    if (locale === 'id' || thai) {
+    if (locale !== 'ru') {
       await checkLanguagePreference(browser, new URL(origin));
       await checkLanguagePreference(browser, pathToFileURL(root + path.sep));
       await checkAllLocalizedPages(browser);

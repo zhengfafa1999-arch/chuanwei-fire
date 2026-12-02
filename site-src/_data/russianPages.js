@@ -3,12 +3,18 @@ import { createSiteNavigation } from './navigation.js';
 import { createSeoMetadata } from './seo.js';
 import { indonesianCoupling } from '../lib/indonesian-coupling.js';
 import { thaiCoupling } from '../lib/thai-coupling.js';
+import { vietnameseCoupling } from '../lib/vietnamese-coupling.js';
 import { russianProducts } from '../lib/russian-products.js';
 
 // The English catalog groups these GOST models on a larger page. Keep their
 // existing Russian detail URL in addition to the full Russian catalog counterpart.
 const product = russianProducts.find(item => item.routeId === 'product:gost-fire-hose-coupling');
 const copy = {
+  vi: {
+    skip: 'Chuyển đến nội dung', quote: 'Yêu cầu báo giá cho', choose: 'Chọn mẫu',
+    specs: 'Thông số kỹ thuật', sizes: 'Mẫu và kích thước', inquiry: 'Thông tin cần cung cấp để báo giá',
+    prepare: 'Soạn yêu cầu báo giá', chooseQuote: 'Chọn mẫu để yêu cầu báo giá'
+  },
   th: {
     skip: 'ข้ามไปยังเนื้อหา', quote: 'ขอใบเสนอราคาสำหรับ', choose: 'เลือกรุ่น',
     specs: 'ข้อมูลจำเพาะทางเทคนิค', sizes: 'รุ่นและขนาด', inquiry: 'ข้อมูลสำหรับขอใบเสนอราคา',
@@ -25,7 +31,7 @@ const copy = {
     prepare: 'Siapkan permintaan penawaran', chooseQuote: 'Pilih model untuk penawaran'
   }
 };
-export default Object.entries({ ru: product, id: indonesianCoupling, th: thaiCoupling }).map(([language, product]) => {
+export default Object.entries({ ru: product, id: indonesianCoupling, th: thaiCoupling, vi: vietnameseCoupling }).map(([language, product]) => {
   const { routeId, title, description, image } = product;
   const outputPath = SITE_ROUTES[routeId].locales[language].outputPath;
   return {

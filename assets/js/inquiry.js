@@ -4,6 +4,15 @@
   document.documentElement.dataset.inquiryReady = "true";
   const language = document.body.dataset.siteLanguage || document.documentElement.lang;
   const strings = {
+    vi: {
+      greeting: "Xin chào, vui lòng báo giá thiết bị phòng cháy chữa cháy theo thông tin dưới đây.",
+      name: "Tên / Công ty", destination: "Nơi giao hàng", product: "Sản phẩm",
+      model: "Mẫu / Mã sản phẩm", quantity: "Số lượng dự kiến", details: "Yêu cầu",
+      requiredFields: { name: "Vui lòng nhập tên của bạn hoặc tên công ty.", product: "Vui lòng chọn sản phẩm hoặc nhóm sản phẩm." },
+      optional: "Chờ xác nhận", subject: "Yêu cầu báo giá", page: "Trang sản phẩm",
+      email: "Mở thư nháp", copy: "Nội dung yêu cầu để sao chép", draft: "Bản nháp yêu cầu báo giá",
+      note: "Kiểm tra và gửi yêu cầu qua WhatsApp hoặc ứng dụng email. Nếu ứng dụng không mở, hãy sao chép nội dung bên dưới và gửi đến zhengcolin1@gmail.com."
+    },
     th: {
       greeting: "สวัสดี ขอใบเสนอราคาสำหรับอุปกรณ์ป้องกันอัคคีภัยตามรายละเอียดด้านล่าง",
       name: "ชื่อ / บริษัท", destination: "ปลายทางจัดส่ง", product: "สินค้า",

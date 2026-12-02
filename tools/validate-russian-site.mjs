@@ -6,9 +6,11 @@ import { indonesianIllustrations } from '../site-src/lib/indonesian-media.js';
 
 const { findAll, findOne, textContent } = DomUtils;
 const locale = process.argv[2] || 'ru';
-assert(['ru', 'id', 'th'].includes(locale), 'Expected locale ru, id or th');
+assert(['ru', 'id', 'th', 'vi'].includes(locale), 'Expected locale ru, id, th or vi');
 const thaiScript = /[\u0e01-\u0e5b]/u;
-const isLocalizedDraft = locale === 'th' ? thaiScript : locale === 'ru' ? /[А-ЯЁа-яё]/ : /(?:penawaran|permintaan|produk|jumlah|pesan|peralatan|tujuan|katalog|hubungi|ingin|tim|model:|mohon|tolong)/i;
+const vietnameseText = /[ăâđêôơưàảãáạằ-ỹ]/iu;
+const languageText = { th: thaiScript, vi: vietnameseText }[locale];
+const isLocalizedDraft = languageText ? languageText : locale === 'ru' ? /[А-ЯЁа-яё]/ : /(?:penawaran|permintaan|produk|jumlah|pesan|peralatan|tujuan|katalog|hubungi|ingin|tim|model:|mohon|tolong)/i;
 const routes = Object.entries(SITE_ROUTES);
 const english = routes.filter(([, route]) => route.locales.en.status === 'published');
 const englishUrls = new Set(english.map(([, route]) => pagePath(route.locales.en.outputPath)));
@@ -43,6 +45,10 @@ const datePatterns = ['Jan(?:uari|uary)?', 'Feb(?:ruari|ruary)?', 'Mar(?:et|ch)?
 // Compare table values across decimal punctuation and localized date formats.
 function numericValues(cell) {
   const value = textContent(cell).trim();
+  if (locale === 'vi') {
+    const date = /^(?:ngày )?(\d{1,2}) tháng (\d{1,2}) năm (\d{4})$/i.exec(value);
+    if (date) return [date[3], String(Number(date[2])), String(Number(date[1]))];
+  }
   if (locale !== 'ru' && / \d{4}$/.test(value)) {
     for (const [index, pattern] of datePatterns.entries()) {
       const date = value.match(pattern);
@@ -113,14 +119,14 @@ for (const [id, route] of routes) {
   assert(localizedFile && fs.existsSync(localizedFile), id + ': localized output missing');
   const localized = read(localizedFile);
   const check = (condition, message) => { if (!condition) failures.push(localizedFile + ': ' + message); };
-  if (locale === 'id' || locale === 'th') checkLocalizedNavigation(localized.html, localizedFile, check);
+  if (locale !== 'ru') checkLocalizedNavigation(localized.html, localizedFile, check);
   check(localized.html.attribs.lang === locale, 'document language');
   const heading = textContent(first(localized.main, 'h1')).trim();
-  check(locale === 'ru' ? /[А-ЯЁа-яё]/.test(heading) : locale === 'th' ? thaiScript.test(heading) : heading.length > 0, 'localized page title');
-  if (locale === 'th') {
+  check(locale === 'ru' ? /[А-ЯЁа-яё]/.test(heading) : languageText ? languageText.test(heading) : heading.length > 0, 'localized page title');
+  if (languageText) {
     const metadata = all(localized.html, 'meta').find(tag => tag.attribs.name === 'description');
-    check(thaiScript.test(textContent(first(localized.html, 'title'))), 'Thai SEO title');
-    check(thaiScript.test(metadata?.attribs.content || ''), 'Thai SEO description');
+    check(languageText.test(textContent(first(localized.html, 'title'))), 'Localized SEO title');
+    check(languageText.test(metadata?.attribs.content || ''), 'Localized SEO description');
     for (const node of findAll(node => !['script', 'style'].includes(node.name), [localized.main])) {
       const text = node.children.filter(child => child.type === 'text').map(child => child.data);
       for (const name of ['alt', 'title', 'placeholder', 'aria-label']) {
