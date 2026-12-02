@@ -2,6 +2,7 @@
   const finder = document.querySelector('[data-product-finder]');
   if (!finder) return;
   const labels = {
+    ms: { reference: 'Foto rujukan: ', page: 'Halaman {page} daripada {pages}', count: '{count} produk' },
     vi: { reference: 'Ảnh tham khảo: ', page: 'Trang {page} trên {pages}', count: '{count} sản phẩm' },
     id: { reference: 'Foto referensi: ', page: 'Halaman {page} dari {pages}', count: '{count} produk' },
     th: { reference: 'ภาพอ้างอิง: ', page: 'หน้า {page} จาก {pages}', count: 'สินค้า {count} รายการ' },

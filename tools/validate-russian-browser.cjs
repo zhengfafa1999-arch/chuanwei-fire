@@ -8,9 +8,11 @@ const { chromium } = require("playwright");
 const root = path.resolve(__dirname, "..");
 const origin = "https://chuanweifire.com";
 const locale = process.argv[2] || "ru";
-assert(["ru", "id", "th", "vi"].includes(locale), "Expected locale ru, id, th or vi");
+assert(["ru", "id", "th", "vi", "ms"].includes(locale), "Expected locale ru, id, th, vi or ms");
 const languageLink = `[data-site-language-choice="${locale}"]`;
 const copy = {
+  ms: { customer: "Ujian & Syarikat", pageTwo: /Halaman 2 daripada \d+/, search: "pili bomba", quantity: "Anggaran kuantiti: 20", grooved: /alur/i,
+    requiredName: "Sila masukkan nama anda atau nama syarikat.", requiredProduct: "Sila pilih produk atau kumpulan produk.", caption: /ilustrasi ciri/i },
   ru: { customer: "Проверка & компания", pageTwo: /Страница 2 из \d+/, search: "гидрант", quantity: "Количество: 20", grooved: /желобчат|грувлок|муфтов/i },
   id: { customer: "Uji & Mitra", pageTwo: /Halaman 2 dari \d+/, search: "hidran", quantity: "Perkiraan jumlah: 20", grooved: /alur/i,
     requiredName: "Masukkan nama Anda atau nama perusahaan.", requiredProduct: "Pilih produk atau kelompok produk." },
@@ -256,7 +258,7 @@ async function checkLanguagePreference(browser, base) {
     await language(locale);
     assert.equal(await page.locator('[name=model]').inputValue(), 'CW-ID-WB-2');
     assert.equal(new URL(page.url()).hash, '#inquiry');
-    if (locale === "th" || locale === "vi") {
+    if (copy.caption) {
       await page.locator('[data-site-language-choice="id"]').click();
       await language('id');
       await page.locator(languageLink).click();

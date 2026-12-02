@@ -6,7 +6,7 @@ import { SITE_ORIGIN, SITE_ROUTES, resolveSiteRoute } from "../site-src/_data/si
 const root = process.cwd();
 const organizationId = `${SITE_ORIGIN}/#organization`;
 const websiteId = `${SITE_ORIGIN}/#website`;
-const languages = { en: "en", ar: "ar", zh: "zh-CN", ru: "ru", id: "id", th: "th", vi: "vi" };
+const languages = { en: "en", ar: "ar", zh: "zh-CN", ru: "ru", id: "id", th: "th", vi: "vi", ms: "ms" };
 const pageTypes = ["WebPage", "AboutPage", "ContactPage", "CollectionPage"];
 const allowedTypes = new Set([...pageTypes, "Organization", "WebSite", "BreadcrumbList"]);
 const unsupportedClaims = new Set(["offers", "price", "priceSpecification", "review", "reviews", "aggregateRating", "ratingValue", "hasCertification", "award", "awards"]);

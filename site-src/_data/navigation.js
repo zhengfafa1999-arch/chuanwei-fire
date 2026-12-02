@@ -5,12 +5,26 @@ import russianNames from '../content/ru/navigation-text.json' with { type: 'json
 import indonesianNames from '../content/id/navigation-text.json' with { type: 'json' };
 import thaiNames from '../content/th/navigation-text.json' with { type: 'json' };
 import vietnameseNames from '../content/vi/navigation-text.json' with { type: 'json' };
+import malayNames from '../content/ms/navigation-text.json' with { type: 'json' };
 
 const PRIMARY_ROUTE_IDS = ["home", "products", "about", "downloads", "contact"];
-const LANGUAGE_LABELS = { en: "EN", zh: "中", ar: "العربية", ru: "Русский", id: "ID", th: "ไทย", vi: "VI" };
-const LANGUAGE_NAMES = { en: "English", zh: "中文", ar: "العربية", ru: "Русский", id: "Bahasa Indonesia", th: "ภาษาไทย", vi: "Tiếng Việt" };
+const LANGUAGE_LABELS = { en: "EN", zh: "中", ar: "العربية", ru: "Русский", id: "ID", th: "ไทย", vi: "VI", ms: "MS" };
+const LANGUAGE_NAMES = { en: "English", zh: "中文", ar: "العربية", ru: "Русский", id: "Bahasa Indonesia", th: "ภาษาไทย", vi: "Tiếng Việt", ms: "Bahasa Melayu" };
 
 const COPY = {
+  ms: {
+    brandTagline: "Pengeluar peralatan perlindungan kebakaran",
+    menu: "Buka menu utama",
+    primaryLabel: "Navigasi utama",
+    languageLabel: "Pilih bahasa",
+    quote: "Minta sebut harga",
+    nav: { home: "Laman utama", products: "Produk", about: "Tentang kami", downloads: "Katalog dan dokumen", contact: "Hubungi kami" },
+    fallback: "lihat model ini dalam katalog",
+    backToCategory: "Kembali ke kategori produk",
+    productDirectory: "Direktori produk",
+    viewCategory: "Lihat kategori",
+    companyWebsite: "Laman web syarikat"
+  },
   vi: {
     brandTagline: "Nhà sản xuất thiết bị phòng cháy chữa cháy",
     menu: "Mở menu chính",
@@ -109,7 +123,7 @@ function routeLocale(routeId, locale) {
 }
 
 function menuName(name, locale) {
-  const dictionary = { ru: russianNames, id: indonesianNames, th: thaiNames, vi: vietnameseNames }[locale];
+  const dictionary = { ru: russianNames, id: indonesianNames, th: thaiNames, vi: vietnameseNames, ms: malayNames }[locale];
   if (!dictionary) return name[locale] || name.en;
   const translated = name[locale] || dictionary[name.en];
   if (!translated) throw new Error(`Missing ${locale} navigation name: ${name.en}`);

@@ -157,7 +157,7 @@ assert(!detailScript.includes("location.replace"), "Product detail behavior must
 const navigationScript = fs.readFileSync(path.join(root, "assets/js/site-navigation.js"), "utf8");
 function navigationDestination(href, currentLanguage, storedLanguage) {
   let destination = href;
-  const choices = ['en', 'ar', 'zh', 'ru', 'id', 'th', 'vi'].map(language => ({
+  const choices = ['en', 'ar', 'zh', 'ru', 'id', 'th', 'vi', 'ms'].map(language => ({
     href: new URL(language === 'en' ? '/index.html' : `/${language}/index.html`, href).href,
     dataset: { siteLanguageChoice: language }, addEventListener() {}
   }));
@@ -180,6 +180,10 @@ assert(requestedHome.pathname === '/ar/index.html', 'Legacy homepage language qu
 const explicitArabic = 'https://example.test/ar/products/test/';
 assert(navigationDestination(explicitArabic, 'ar', 'id').href === explicitArabic, 'An explicit language path takes precedence over the Indonesian preference.');
 const explicitThai = 'https://example.test/th/products/test/?view=photo#models';
+const explicitMalay = 'https://example.test/ms/products/test/?view=photo#models';
+assert(navigationDestination(explicitMalay, 'ms', 'vi').href === explicitMalay, 'Malay product links must override the Vietnamese preference.');
+const rememberedMalay = navigationDestination('https://example.test/?q=DN150#models', 'en', 'ms');
+assert(rememberedMalay.href === 'https://example.test/ms/index.html?q=DN150#models', 'A saved Malay preference must retain search and model state.');
 const explicitVietnamese = 'https://example.test/vi/products/test/?view=photo#models';
 assert(navigationDestination(explicitVietnamese, 'vi', 'th').href === explicitVietnamese, 'Vietnamese product links must override the Thai preference.');
 const rememberedVietnamese = navigationDestination('https://example.test/?q=DN150#models', 'en', 'vi');
@@ -193,7 +197,7 @@ assert(explicitEnglish.href === 'https://example.test/?q=DN150#models', 'An expl
 
 const sitemap = fs.readFileSync(path.join(root, "sitemap.xml"), "utf8");
 for (const page of pages) assert(sitemap.includes(`<loc>${page.selfCanonical}</loc>`), `Sitemap is missing ${page.selfCanonical}.`);
-for (const language of ["en", "zh-CN", "ar", "ru", "id", "th", "vi", "x-default"]) {
+for (const language of ["en", "zh-CN", "ar", "ru", "id", "th", "vi", "ms", "x-default"]) {
   assert(sitemap.includes(`hreflang="${language}"`), `Sitemap is missing homepage hreflang ${language}.`);
 }
 assert(sitemap.includes("<loc>https://chuanweifire.com/zh/</loc>"), "Sitemap is missing the Chinese homepage canonical.");

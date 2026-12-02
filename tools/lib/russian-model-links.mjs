@@ -7,6 +7,7 @@ import { russianInquiryQuery } from '../../site-src/lib/inquiry.js';
 import { indonesianCoupling } from '../../site-src/lib/indonesian-coupling.js';
 import { thaiCoupling } from '../../site-src/lib/thai-coupling.js';
 import { vietnameseCoupling } from '../../site-src/lib/vietnamese-coupling.js';
+import { malayCoupling } from '../../site-src/lib/malay-coupling.js';
 
 const couplingId = 'product:gost-fire-hose-coupling';
 const collectionId = 'product:catalog-fire-hose-couplings-page-20';
@@ -14,6 +15,11 @@ const modelAnchor = 'configuration-p20-02';
 const russianProduct = new Map(russianProducts.map(product => [product.routeId, product]));
 const find = (root, predicate) => DomUtils.findOne(predicate, root.children);
 const labels = {
+  ms: {
+    product: 'Produk atau kumpulan produk', catalog: 'Produk dalam katalog', model: 'Model atau nombor rujukan',
+    quote: 'Minta sebut harga untuk', details: 'Lihat butiran gandingan hos RHC-010 dan RHC-011',
+    marker: 'data-malay-coupling-details', coupling: malayCoupling.title
+  },
   vi: {
     product: 'Sản phẩm hoặc nhóm sản phẩm', catalog: 'Sản phẩm trong danh mục', model: 'Mã mẫu hoặc mã tham chiếu',
     quote: 'Yêu cầu báo giá cho', details: 'Xem chi tiết khớp nối vòi RHC-010 và RHC-011',

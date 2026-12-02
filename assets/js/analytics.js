@@ -20,6 +20,13 @@
   const storageKey = "chuanweifire.analytics-consent.v1";
   const safePageLocation = `${window.location.origin}${window.location.pathname}`;
   const messages = {
+    ms: {
+      title: "Benarkan pengumpulan statistik lawatan?",
+      body: "Dengan kebenaran anda, Google Analytics merekodkan lawatan dan klik pada pautan pertanyaan. Kami tidak menghantar maklumat yang anda isi dalam borang pertanyaan kepada Google Analytics.",
+      accept: "Benarkan analitik",
+      reject: "Tolak analitik",
+      settings: "Tetapan analitik"
+    },
     vi: {
       title: "Bạn có cho phép thu thập số liệu truy cập không?",
       body: "Nếu bạn đồng ý, chúng tôi sẽ dùng Google Analytics để thống kê lượt truy cập và lượt nhấp vào liên kết hỏi hàng. Nội dung bạn điền vào biểu mẫu sẽ không được gửi đến Google Analytics.",

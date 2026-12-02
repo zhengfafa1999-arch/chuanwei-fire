@@ -4,6 +4,15 @@
   document.documentElement.dataset.inquiryReady = "true";
   const language = document.body.dataset.siteLanguage || document.documentElement.lang;
   const strings = {
+    ms: {
+      greeting: "Salam, saya ingin meminta sebut harga bagi peralatan perlindungan kebakaran berikut.",
+      name: "Nama / syarikat", destination: "Destinasi", product: "Produk",
+      model: "Model / kod produk", quantity: "Anggaran kuantiti", details: "Keperluan",
+      requiredFields: { name: "Sila masukkan nama anda atau nama syarikat.", product: "Sila pilih produk atau kumpulan produk." },
+      optional: "Akan disahkan", subject: "Permintaan sebut harga", page: "Halaman produk",
+      email: "Buka draf e-mel", copy: "Teks pertanyaan untuk disalin", draft: "Draf pertanyaan",
+      note: "Semak dan hantar mesej melalui WhatsApp atau aplikasi e-mel anda. Jika aplikasi tidak dibuka, salin teks di bawah dan e-melkan kepada zhengcolin1@gmail.com."
+    },
     vi: {
       greeting: "Xin chào, vui lòng báo giá thiết bị phòng cháy chữa cháy theo thông tin dưới đây.",
       name: "Tên / Công ty", destination: "Nơi giao hàng", product: "Sản phẩm",

@@ -6,11 +6,11 @@ import { indonesianIllustrations } from '../site-src/lib/indonesian-media.js';
 
 const { findAll, findOne, textContent } = DomUtils;
 const locale = process.argv[2] || 'ru';
-assert(['ru', 'id', 'th', 'vi'].includes(locale), 'Expected locale ru, id, th or vi');
+assert(['ru', 'id', 'th', 'vi', 'ms'].includes(locale), 'Expected locale ru, id, th, vi or ms');
 const thaiScript = /[\u0e01-\u0e5b]/u;
 const vietnameseText = /[ăâđêôơưàảãáạằ-ỹ]/iu;
 const languageText = { th: thaiScript, vi: vietnameseText }[locale];
-const isLocalizedDraft = languageText ? languageText : locale === 'ru' ? /[А-ЯЁа-яё]/ : /(?:penawaran|permintaan|produk|jumlah|pesan|peralatan|tujuan|katalog|hubungi|ingin|tim|model:|mohon|tolong)/i;
+const isLocalizedDraft = locale === 'ms' ? /\b(?:sebut harga|produk|kuantiti|keperluan|ingin|sila)\b/iu : languageText ? languageText : locale === 'ru' ? /[А-ЯЁа-яё]/ : /(?:penawaran|permintaan|produk|jumlah|pesan|peralatan|tujuan|katalog|hubungi|ingin|tim|model:|mohon|tolong)/i;
 const routes = Object.entries(SITE_ROUTES);
 const english = routes.filter(([, route]) => route.locales.en.status === 'published');
 const englishUrls = new Set(english.map(([, route]) => pagePath(route.locales.en.outputPath)));
@@ -37,9 +37,9 @@ function read(file) {
   return { html, main };
 }
 
-const datePatterns = ['Jan(?:uari|uary)?', 'Feb(?:ruari|ruary)?', 'Mar(?:et|ch)?', 'Apr(?:il)?',
-    'May|Mei', 'Jun(?:e|i)?', 'Jul(?:y|i)?', 'Aug(?:ust)?|Agustus', 'Sep(?:t(?:ember)?)?',
-    'Oct(?:ober)?|Oktober', 'Nov(?:ember)?', 'Dec(?:ember)?|Desember'].map((month, i) => month + '|' + ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'][i]).map(month =>
+const datePatterns = ['Jan(?:uari|uary)?', 'Feb(?:ruari|ruary)?', 'Mar(?:et|ch)?|Mac', 'Apr(?:il)?',
+    'May|Mei', 'Jun(?:e|i)?', 'Jul(?:y|i)?', 'Aug(?:ust)?|Agustus|Ogos', 'Sep(?:t(?:ember)?)?',
+    'Oct(?:ober)?|Oktober', 'Nov(?:ember)?', 'Dec(?:ember)?|Desember|Disember'].map((month, i) => month + '|' + ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'][i]).map(month =>
     new RegExp(`^(?:(?:${month})\\.? (\\d{1,2}),?|(\\d{1,2}) (?:${month})) (\\d{4})$`, 'i'));
 
 // Compare table values across decimal punctuation and localized date formats.
@@ -149,6 +149,12 @@ for (const [id, route] of routes) {
   if (route.locales.en.status !== 'published') continue;
   const enFile = route.locales.en.outputPath;
   const en = read(enFile);
+  if (locale === 'ms') {
+    check(heading !== textContent(first(en.main, 'h1')).trim(), 'Malay page heading');
+    check(textContent(first(localized.html, 'title')) !== textContent(first(en.html, 'title')), 'Malay SEO title');
+    const description = html => all(html, 'meta').find(node => node.attribs.name === 'description')?.attribs.content;
+    check(description(localized.html) && description(localized.html) !== description(en.html), 'Malay SEO description');
+  }
   const links = all(en.html, 'a').filter(a => a.attribs['data-site-language-choice'] === locale);
   check(links.length === 1 && pagePath(url(links[0].attribs.href, enFile)) === pagePath(localizedFile), 'counterpart from English');
   const returning = all(localized.html, 'a').filter(a => a.attribs['data-site-language-choice'] === 'en');

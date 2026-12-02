@@ -8,9 +8,10 @@ import { translateIndonesian } from '../site-src/lib/indonesian-text.js';
 import { indonesianIllustrations } from '../site-src/lib/indonesian-media.js';
 import { translateThai } from '../site-src/lib/thai-text.js';
 import { translateVietnamese } from '../site-src/lib/vietnamese-text.js';
+import { translateMalay } from '../site-src/lib/malay-text.js';
 import { versionedProductImage } from '../site-src/lib/public-asset-versions.js';
 import { translateRussian } from '../site-src/lib/russian-text.js';
-import { russianDraftHref, indonesianDraftHref, thaiDraftHref, vietnameseDraftHref } from './lib/russian-drafts.mjs';
+import { russianDraftHref, indonesianDraftHref, thaiDraftHref, vietnameseDraftHref, malayDraftHref } from './lib/russian-drafts.mjs';
 import { addLocalizedModelLinks } from './lib/russian-model-links.mjs';
 
 const language = process.argv[2] || 'ru';
@@ -18,7 +19,8 @@ const editions = {
   ru: { languageName: 'Russian', translate: translateRussian, localizeDraft: russianDraftHref },
   id: { languageName: 'Indonesian', translate: translateIndonesian, localizeDraft: indonesianDraftHref, illustrations: indonesianIllustrations },
   th: { languageName: 'Thai', translate: translateThai, localizeDraft: thaiDraftHref },
-  vi: { languageName: 'Vietnamese', translate: translateVietnamese, localizeDraft: vietnameseDraftHref }
+  vi: { languageName: 'Vietnamese', translate: translateVietnamese, localizeDraft: vietnameseDraftHref },
+  ms: { languageName: 'Malay', translate: translateMalay, localizeDraft: malayDraftHref }
 };
 if (!Object.hasOwn(editions, language)) throw new Error('Unsupported counterpart language: ' + language);
 const { languageName, translate, localizeDraft, illustrations } = editions[language];

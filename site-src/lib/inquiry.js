@@ -1,5 +1,12 @@
 // Build-time inquiry drafts. Opening a link never sends a message.
 const draftStrings = {
+  ms: {
+    subject: "Permintaan sebut harga:", listingGreeting: "Salam, saya ingin bertanya tentang produk berikut.",
+    name: "Nama / syarikat", category: "Kategori produk", page: "Halaman",
+    listingDetails: "Model / saiz / sambungan / kuantiti / destinasi (jika tersedia):",
+    greeting: "Salam, saya ingin bertanya tentang produk ini.", product: "Produk",
+    productPage: "Halaman produk", details: "Saiz / kuantiti / destinasi / keperluan:"
+  },
   vi: {
     subject: "Yêu cầu báo giá:", listingGreeting: "Xin chào, tôi muốn hỏi về các sản phẩm sau.",
     name: "Tên / Công ty", category: "Danh mục sản phẩm", page: "Trang",

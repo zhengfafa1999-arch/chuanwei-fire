@@ -1,7 +1,7 @@
 :root{--global-nav-navy:var(--navy,#0a2742);--global-nav-red:var(--red,#d51d34);--global-nav-line:var(--line,#dce4ea);--global-nav-muted:var(--muted,#607080)}
 /* Allow longer localized names to wrap in the two-column detail templates. */
 @media (max-width: 820px) {
-  :is(html[lang="ru"], html[lang="id"], html[lang="th"], html[lang="vi"]) :is(.pdp-hero__grid, .pdp-oem, .pdp-cta__in) > * {
+  :is(html[lang="ru"], html[lang="id"], html[lang="th"], html[lang="vi"], html[lang="ms"]) :is(.pdp-hero__grid, .pdp-oem, .pdp-cta__in) > * {
     min-width: 0;
     overflow-wrap: anywhere;
   }

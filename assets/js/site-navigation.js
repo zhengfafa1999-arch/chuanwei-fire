@@ -46,7 +46,7 @@
   } else if (currentLanguage === 'en') {
     // The unprefixed URL doubles as the original public address for every product.
     const preference = selectedLanguage();
-    if (['id', 'th', 'vi'].includes(preference) && choices.has(preference)) {
+    if (['id', 'th', 'vi', 'ms'].includes(preference) && choices.has(preference)) {
       location.replace(counterpart(choices.get(preference).href));
       return;
     }
@@ -73,6 +73,7 @@
   if (tableWraps.length) {
     const mobileTables = window.matchMedia('(max-width: 780px)');
     const hintsByLanguage = {
+      ms: '↔ Leret jadual ke sisi untuk melihat semua spesifikasi',
       vi: '↔ Vuốt bảng sang ngang để xem đầy đủ thông số',
       th: '↔ เลื่อนตารางไปด้านข้างเพื่อดูข้อมูลจำเพาะทั้งหมด',
       id: '↔ Geser tabel ke samping untuk melihat semua spesifikasi',
