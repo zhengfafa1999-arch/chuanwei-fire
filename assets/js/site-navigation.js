@@ -46,7 +46,7 @@
   } else if (currentLanguage === 'en') {
     // The unprefixed URL doubles as the original public address for every product.
     const preference = selectedLanguage();
-    if (['id', 'th', 'vi', 'ms'].includes(preference) && choices.has(preference)) {
+    if (['id', 'th', 'vi', 'ms', 'tr'].includes(preference) && choices.has(preference)) {
       location.replace(counterpart(choices.get(preference).href));
       return;
     }
@@ -73,6 +73,7 @@
   if (tableWraps.length) {
     const mobileTables = window.matchMedia('(max-width: 780px)');
     const hintsByLanguage = {
+      tr: '↔ Tüm teknik özellikleri görmek için tabloyu yana kaydırın',
       ms: '↔ Leret jadual ke sisi untuk melihat semua spesifikasi',
       vi: '↔ Vuốt bảng sang ngang để xem đầy đủ thông số',
       th: '↔ เลื่อนตารางไปด้านข้างเพื่อดูข้อมูลจำเพาะทั้งหมด',
@@ -145,6 +146,7 @@
     });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && productMenu.open) {
+        event.preventDefault();
         productMenu.open = false;
         productMenu.querySelector('summary').focus();
       }
@@ -174,11 +176,13 @@
       const open = navigation.classList.toggle("open");
       toggle.setAttribute("aria-expanded", String(open));
     });
-    navigation.addEventListener("click", (event) => {
-      if (event.target.closest("a")) close();
+    document.addEventListener("click", (event) => {
+      if (!navigation.classList.contains("open") || toggle.contains(event.target)) return;
+      if (!navigation.contains(event.target) || event.target.closest("a")) close();
     });
+    window.matchMedia("(max-width: 980px)").addEventListener("change", close);
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && navigation.classList.contains("open")) {
+      if (event.key === "Escape" && !event.defaultPrevented && navigation.classList.contains("open")) {
         close();
         toggle.focus();
       }

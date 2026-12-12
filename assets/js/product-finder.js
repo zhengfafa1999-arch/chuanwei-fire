@@ -2,6 +2,7 @@
   const finder = document.querySelector('[data-product-finder]');
   if (!finder) return;
   const labels = {
+    tr: { reference: 'Referans fotoğrafı: ', page: 'Sayfa {page} / {pages}', count: '{count} ürün' },
     ms: { reference: 'Foto rujukan: ', page: 'Halaman {page} daripada {pages}', count: '{count} produk' },
     vi: { reference: 'Ảnh tham khảo: ', page: 'Trang {page} trên {pages}', count: '{count} sản phẩm' },
     id: { reference: 'Foto referensi: ', page: 'Halaman {page} dari {pages}', count: '{count} produk' },
@@ -19,7 +20,14 @@
   let activeType = '';
   const pageSize = Number(finder.dataset.pageSize) || 12;
   let page = 1, pageCount = 1;
-  const normalize = value => value.normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f\u0670\u2066-\u2069]/g, '').toLowerCase().replace(/đ/g, 'd').replace(/\b([a-z][a-z0-9]*)[-–—](?=\d)/g, '$1').replace(/[-–—]/g, ' ').replace(/\bdn\s+(?=\d)/g, 'dn');
+  const normalize = value => value.normalize('NFKD')
+    .replace(/[\u0300-\u036f\u061c\u064b-\u065f\u0670\u200e\u200f\u2066-\u2069]/g, '')
+    .replace(/[٠-٩]/g, digit => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit))
+    .replace(/[۰-۹]/g, digit => '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))
+    .replace(/[๐-๙]/g, digit => '๐๑๒๓๔๕๖๗๘๙'.indexOf(digit))
+    .toLowerCase().replace(/ı/g, 'i').replace(/đ/g, 'd')
+    .replace(/\b([a-z][a-z0-9]*)[-–—](?=\d)/g, '$1').replace(/[-–—]/g, ' ')
+    .replace(/\bdn\s+(?=\d)/g, 'dn');
   // SEARCH MATCHER START
   const matchEntry = (item, tokens, includeRelated = true) => {
     if (!tokens.length) return { item, related: null };
@@ -30,7 +38,10 @@
         // match UHS-020. Keep prefix searches and ordinary name searches.
         if (/^[a-z]+\d/.test(token)) {
           const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          return new RegExp(`(?:^|[^a-z0-9])${escaped}`).test(normalized);
+          // DN15 and DN150 are distinct nominal sizes. Other model
+          // identifiers still support prefix searches as users type.
+          const sizeEnd = /^dn\d+$/.test(token) ? '(?![0-9])' : '';
+          return new RegExp(`(?:^|[^a-z0-9])${escaped}${sizeEnd}`).test(normalized);
         }
         return normalized.includes(token);
       });
@@ -194,12 +205,17 @@
   finder.querySelector('[data-finder-reset]').addEventListener('click', () => {
     search.value = ''; category.value = ''; activeType = ''; change(); search.focus();
   });
-  finder.querySelectorAll('.finder-shortcuts a').forEach(link => link.addEventListener('click', () => {
-    search.value = ''; category.value = link.hash.slice(1); activeType = ''; change();
-  }));
-  document.querySelectorAll('.global-product-category[href*="?category="]').forEach(link => {
+  document.querySelectorAll('.finder-shortcuts a, .global-product-category[href*="?category="]').forEach(link => {
     const url = new URL(link.href);
     if (url.origin !== location.origin || url.pathname !== location.pathname) return;
+    const shortcut = link.closest('.finder-shortcuts');
+    if (shortcut) {
+      // A copied shortcut should open the chosen group without the current
+      // query, subtype or page. Keep the fragment for native navigation.
+      url.searchParams.set('category', url.hash.slice(1));
+      for (const key of ['q', 'type', 'page', 'lang']) url.searchParams.delete(key);
+      link.href = url.href;
+    }
     link.addEventListener('click', event => {
       if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       // Give Back an explicit filter, even when the original URL had no query.
@@ -210,6 +226,10 @@
       activeType = '';
       category.value = url.searchParams.get('category');
       change();
+      if (shortcut) {
+        document.getElementById(category.value)?.scrollIntoView({ block: 'start' });
+        return;
+      }
       category.focus({ preventScroll: true });
       finder.scrollIntoView({ behavior: 'instant', block: 'start' });
     });

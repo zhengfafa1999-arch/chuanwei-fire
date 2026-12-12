@@ -14,7 +14,8 @@ const navigationLabels = {
   id: { home: "Beranda", products: "Produk" },
   th: { home: "หน้าแรก", products: "สินค้า" },
   vi: { home: "Trang chủ", products: "Sản phẩm" },
-  ms: { home: "Laman utama", products: "Produk" }
+  ms: { home: "Laman utama", products: "Produk" },
+  tr: { home: "Ana sayfa", products: "Ürünler" }
 };
 
 function pageMetadata(html, outputPath, canonical) {

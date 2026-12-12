@@ -38,19 +38,39 @@ function element(tag) {
   };
 }
 
-for (const locale of ["en", "ar", "zh", "ru"]) {
+const validationMessages = {
+  en: ["Please enter your name or company name.", "Please select a product or product family."],
+  ar: ["يرجى إدخال اسمك أو اسم الشركة.", "يرجى اختيار منتج أو فئة منتجات."],
+  zh: ["请输入您的姓名或公司名称。", "请选择产品或产品类别。"],
+  ru: ["Укажите ваше имя или название компании.", "Выберите изделие или группу продукции."]
+};
+for (const [locale, messages] of Object.entries(validationMessages)) {
   const form = element("form");
   form.values = { name: "Client & شركة + 客户", product: "sprinkler", destination: "", quantity: "500 + 25", details: "DN 15\n68°C & chrome + OEM" };
   const names = { en: "Fire Sprinklers", ar: "رشاشات الحريق", zh: "消防喷头", ru: "Спринклеры" };
   const product = { tagName: "SELECT", selectedOptions: [{ textContent: names[locale] }] };
   const note = element("p");
   form.querySelector = selector => selector === "[data-inquiry-note]" ? note : product;
+  const required = ["name", "product"].map(name => ({
+    ...element(name === "name" ? "input" : "select"), name,
+    validity: { valueMissing: true },
+    setCustomValidity(message) { this.validationMessage = message; }
+  }));
+  form.querySelectorAll = selector => selector === "[required]" ? required : [];
   const document = { documentElement: { dataset: {}, lang: locale }, body: { dataset: { siteLanguage: locale, siteRouteId: "home" } },
     querySelector: () => ({ href: canonical }), querySelectorAll: selector => selector === "[data-inquiry-form]" ? [form] : [], createElement: element };
   const location = { href: canonical, pathname: "/" };
   const opens = [];
   const FakeFormData = class { constructor(target) { this.values = target.values; } get(key) { return this.values[key]; } };
   vm.runInNewContext(helper, { document, location, window: { open(...args) { opens.push(args); } }, FormData: FakeFormData });
+  for (const [index, field] of required.entries()) {
+    field.listeners.invalid();
+    assert.equal(field.validationMessage, messages[index]);
+    field.listeners.input();
+    assert.equal(field.validationMessage, "");
+  }
+  const namePattern = new RegExp(required[0].pattern);
+  assert(!namePattern.test("   ") && namePattern.test(form.values.name));
   const preview = form.children[0].children[1];
   assert(preview.readOnly);
   assert(preview.value.includes(names[locale]));
@@ -74,9 +94,12 @@ for (const locale of ["en", "ar", "zh", "ru"]) {
   assert.equal(form.children.length, 1);
 }
 
-for (const locale of ["en", "ar"]) {
+for (const locale of ["en", "ar", "tr"]) {
   const mail = element("a");
-  mail.attributes.href = "mailto:zhengcolin1@gmail.com?subject=Old";
+  const prepared = `K80 / DN15\nOrientation:\nTemperature:\nThread form:\nProduct page: ${canonical}`;
+  mail.href = mail.attributes.href = locale === "en"
+    ? "mailto:zhengcolin1@gmail.com?subject=Old"
+    : "mailto:zhengcolin1@gmail.com?body=" + encodeURIComponent(prepared);
   mail.closest = () => true;
   const section = element("section");
   const cta = { parentElement: section };
@@ -85,14 +108,18 @@ for (const locale of ["en", "ar"]) {
       if (selector === 'link[rel="canonical"]') return { href: canonical };
       if (selector === "main h1, h1") return { textContent: productName };
       if (selector === "#inquiry[data-model-inquiry]") return null;
+      if (selector.startsWith("#inquiry a[")) return mail;
       return cta;
     },
     querySelectorAll: selector => selector === 'a[href^="mailto:"]' ? [mail] : [], createElement: element };
-  vm.runInNewContext(helper, { document, location: { href: "file:///local.html", pathname: "/local.html" } });
+  vm.runInNewContext(helper, { URL, document, location: { href: "file:///local.html", pathname: "/local.html" } });
   const parameters = new URLSearchParams(mail.href.split("?")[1]);
   assert(parameters.get("subject").includes(productName));
   assert(parameters.get("body").includes(canonical));
   assert.equal(section.children.length, 1);
+  if (locale !== "en") assert.equal(parameters.get("body"), prepared);
+  const fallback = section.children[0].children[1].children[1];
+  assert.equal(fallback.value, parameters.get("body"));
 }
 
 // A customer opens a Russian product's quote link, then edits and opens the draft.
@@ -155,4 +182,4 @@ function testRussianPrefill(routeId, title, model, query = russianInquiryQuery(r
 }
 for (const [routeId, title, model] of products) testRussianPrefill(routeId, title, model);
 testRussianPrefill(...products[0], russianInquiryQuery("unknown-product", products[0][2]));
-console.log("Inquiry tests passed: EN/AR/ZH/RU drafts preserve fields and Russian product and model selections. Verified email and WhatsApp recipients, matching draft bodies and manual-copy fallback. No messages sent.");
+console.log("Inquiry tests passed: localized validation, product-specific draft fields, Russian model selection, email and WhatsApp recipients, and manual-copy fallback. No messages sent.");

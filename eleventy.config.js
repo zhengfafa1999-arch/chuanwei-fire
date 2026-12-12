@@ -11,9 +11,10 @@ export default function (eleventyConfig) {
   eleventyConfig.addWatchTarget('site-src/content/th/');
   eleventyConfig.addWatchTarget('site-src/content/vi/');
   eleventyConfig.addWatchTarget('site-src/content/ms/');
+  eleventyConfig.addWatchTarget('site-src/content/tr/');
   eleventyConfig.on('eleventy.after', ({ outputMode }) => {
     if (outputMode !== 'fs') return;
-    for (const locale of ['ru', 'id', 'th', 'vi', 'ms']) {
+    for (const locale of ['ru', 'id', 'th', 'vi', 'ms', 'tr']) {
       execFileSync(process.execPath, ['tools/build-russian-pages.mjs', locale], { stdio: 'inherit' });
     }
   });

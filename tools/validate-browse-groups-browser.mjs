@@ -234,7 +234,7 @@ try{
     await navigate(client,`${origin}${directory}?category=gate-valves`);await waitForFinder(client);
     assert((await snapshot(client)).category==='gate-valves','Legacy gate-valves URL was not restored');
     const legacyLeaf=await walkPages(client,['gate-valves'],gateExpected,`${activeScenario}: legacy gate leaf`);
-    await evaluate(client,"document.querySelector('.finder-shortcuts a[href=\"#valves-strainers\"]').click()");
+    await evaluate(client,"document.querySelector('.finder-shortcuts a[href$=\"#valves-strainers\"]').click()");
     const shortcut=await snapshot(client);assert(shortcut.category===valveGroup&&!shortcut.query&&shortcut.page===1,'Valve shortcut did not select parent group');
     assert(structure.shortcutIds.includes(sprinklerGroup)&&!structure.shortcutIds.some(id=>sprinklerMembers.includes(id)),'Standalone sprinkler/foam shortcut remains');
     await navigate(client,`${origin}${directory}?category=${sprinklerGroup}`);await waitForFinder(client);
@@ -254,8 +254,17 @@ try{
     const foamExpected=structure.cards.filter(card=>card.family==='foam-nozzles');
     assert((await snapshot(client)).category==='foam-nozzles'&&foamExpected.length===2,'Original foam category URL failed');
     const legacyFoam=await walkPages(client,['foam-nozzles'],foamExpected,`${activeScenario}: legacy foam leaf`);
-    await evaluate(client,`document.querySelector('.finder-shortcuts a[href="#sprinklers-nozzles"]').click()`);
+    await selectCategory(client, 'foam-nozzles', 'ZSPTX-80');
+    const shortcutHref = await evaluate(client, `document.querySelector('.finder-shortcuts a[href$="#sprinklers-nozzles"]').href`);
+    const shortcutParams = new URL(shortcutHref).searchParams;
+    assert(shortcutParams.get('category') === sprinklerGroup && !shortcutParams.has('q'), 'Shortcut must open the whole group in a new tab');
+    await evaluate(client,`document.querySelector('.finder-shortcuts a[href$="#sprinklers-nozzles"]').click()`);
     assert((await snapshot(client)).category===sprinklerGroup,'Sprinkler shortcut did not select combined parent');
+    await evaluate(client, 'history.back()');
+    await waitUntil(client, 'document.querySelector("#product-family").value === "foam-nozzles"', 'back from a category shortcut');
+    const restored = await snapshot(client);
+    assert(restored.query === 'ZSPTX-80' && restored.cards.length === 1 && restored.cards[0].family === 'foam-nozzles',
+      'Back from a shortcut must restore the previous model search');
     const menu=await menuCheck(client,locale,viewport);
     checks.push({scenario:activeScenario,status:'PASS',directory,rawFamilies:18,shortcuts:groupCount,groupPagination,sprinklerPagination,legacyFoam,modelSearch:{count:modelSearch.cards.length,families:modelSearch.cards.map(card=>card.family)},accessoryResults,legacyLeaf,reloadAndDetailBack:'PASS',menu});
     console.log(`Browse groups PASS: ${activeScenario}; ${groupPagination.productCount} valves across ${groupPagination.pages.length} pages; ${accessoryExpected.length} accessories.`);

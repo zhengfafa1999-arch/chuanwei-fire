@@ -1,5 +1,12 @@
 // Build-time inquiry drafts. Opening a link never sends a message.
 const draftStrings = {
+  tr: {
+    subject: "Fiyat teklifi talebi:", listingGreeting: "Merhaba, aşağıdaki ürünler hakkında bilgi almak istiyorum.",
+    name: "Ad / Firma", category: "Ürün kategorisi", page: "Sayfa",
+    listingDetails: "Model / ölçü / bağlantı / miktar / teslimat yeri (biliniyorsa):",
+    greeting: "Merhaba, bu ürün hakkında bilgi almak istiyorum.", product: "Ürün",
+    productPage: "Ürün sayfası", details: "Ölçü / miktar / teslimat yeri / gereksinimler:"
+  },
   ms: {
     subject: "Permintaan sebut harga:", listingGreeting: "Salam, saya ingin bertanya tentang produk berikut.",
     name: "Nama / syarikat", category: "Kategori produk", page: "Halaman",

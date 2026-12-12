@@ -1,4 +1,5 @@
 import { listingProductCard } from '../lib/listing-product-card.js';
+import { familyThumbnail } from './catalogThumbnails.js';
 import { versionedProductImage } from '../lib/public-asset-versions.js';
 import { DIRECTORY_COPY, PRODUCT_FAMILIES, flatProducts, localizedText } from "./productDirectory.js";
 import { SITE_ORIGIN, SUPPORTED_LOCALES, createListingPageRoute, resolveSiteRoute } from "./siteRoutes.js";
@@ -12,6 +13,7 @@ export default PRODUCT_FAMILIES.flatMap((family) => SUPPORTED_LOCALES.map((local
   const copy = DIRECTORY_COPY[locale];
   const route = createListingPageRoute(family.routeId, locale);
   const familyName = localizedText(family.name, locale);
+  const preview = familyThumbnail(family.image);
   const focus = CATEGORY_SEO_FOCUS[family.routeId];
   const localizedFocus = focus?.[locale];
   const seoTitle = localizedFocus?.title ?? `${familyName} | CHUANWEI FIRE`;
@@ -34,6 +36,7 @@ export default PRODUCT_FAMILIES.flatMap((family) => SUPPORTED_LOCALES.map((local
     seoTitle,
     seoDescription,
     heroImage: versionedProductImage(family.image, `${route.assetPrefix}${family.image}`),
+    heroPreview: preview && route.assetPrefix + preview,
     ogImage,
     seo: createSeoMetadata(family.routeId, locale, { title: seoTitle, description: seoDescription, image: ogImage }),
     products: flatProducts(family).map((product) => listingProductCard(product, locale, route, family)),

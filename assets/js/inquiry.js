@@ -4,6 +4,15 @@
   document.documentElement.dataset.inquiryReady = "true";
   const language = document.body.dataset.siteLanguage || document.documentElement.lang;
   const strings = {
+    tr: {
+      greeting: "Merhaba, aşağıdaki yangın koruma ekipmanları için fiyat teklifi almak istiyorum.",
+      name: "Ad / Firma", destination: "Teslimat yeri", product: "Ürün",
+      model: "Model / Ürün kodu", quantity: "Tahmini miktar", details: "Gereksinimler",
+      requiredFields: { name: "Lütfen adınızı veya firma adını girin.", product: "Lütfen bir ürün veya ürün grubu seçin." },
+      optional: "Daha sonra belirtilecek", subject: "Fiyat teklifi talebi", page: "Ürün sayfası",
+      email: "E-posta taslağını aç", copy: "Kopyalanacak talep metni", draft: "Teklif talebi taslağı",
+      note: "Mesajınızı WhatsApp veya e-posta uygulamanızda kontrol edip gönderin. Uygulama açılmazsa aşağıdaki metni kopyalayıp zhengcolin1@gmail.com adresine gönderin."
+    },
     ms: {
       greeting: "Salam, saya ingin meminta sebut harga bagi peralatan perlindungan kebakaran berikut.",
       name: "Nama / syarikat", destination: "Destinasi", product: "Produk",
@@ -40,10 +49,22 @@
       email: "Buka draf email", copy: "Salin teks permintaan", draft: "Draf permintaan penawaran",
       note: "Periksa pesan Anda lalu kirim melalui WhatsApp atau aplikasi email. Jika aplikasi tidak terbuka, salin teks di bawah ini dan kirim ke zhengcolin1@gmail.com."
     },
-    ru: { greeting: "Здравствуйте! Просим сообщить цену и условия поставки.", name: "Имя / компания", destination: "Место доставки", product: "Изделие", model: "Модель / артикул", quantity: "Количество", details: "Требования", optional: "Уточняется", subject: "Запрос цены", page: "Страница", email: "Подготовить письмо", note: "Проверьте текст и отправьте запрос в WhatsApp или в своей почтовой программе. Если приложение не открылось, скопируйте текст ниже и отправьте его на zhengcolin1@gmail.com.", copy: "Текст запроса для копирования", draft: "Черновик запроса" },
-    en: { greeting: "Hello, I would like to discuss a fire-protection product requirement.", name: "Name / company", destination: "Destination", product: "Product", quantity: "Estimated quantity", details: "Requirements", optional: "To be confirmed", subject: "Product inquiry", page: "Product page", email: "Open email draft", note: "Review and send your message in WhatsApp or your email app. If an app does not open, copy the inquiry text below and email zhengcolin1@gmail.com.", copy: "Inquiry text to copy", draft: "Inquiry draft" },
-    ar: { greeting: "مرحباً، أود مناقشة طلب لمعدات مكافحة الحريق.", name: "الاسم / الشركة", destination: "الوجهة", product: "المنتج", quantity: "الكمية التقديرية", details: "المتطلبات", optional: "تُحدد لاحقاً", subject: "استفسار عن المنتج", page: "صفحة المنتج", email: "فتح مسودة بريد إلكتروني", note: "راجع الرسالة وأرسلها في WhatsApp أو تطبيق البريد. إذا لم يفتح التطبيق، انسخ نص الاستفسار أدناه وأرسله إلى zhengcolin1@gmail.com.", copy: "نص الاستفسار للنسخ", draft: "مسودة الاستفسار" },
-    zh: { greeting: "您好，我想咨询以下消防产品需求。", name: "姓名 / 公司", destination: "目的地", product: "产品", quantity: "预计数量", details: "需求", optional: "待确认", subject: "产品询价", page: "产品页面", email: "打开邮件草稿", note: "请在 WhatsApp 或邮件应用中检查并发送消息。如应用未打开，可复制下方询盘文本并发邮件至 zhengcolin1@gmail.com。", copy: "可复制的询盘文本", draft: "询盘草稿" }
+    ru: {
+      requiredFields: { name: "Укажите ваше имя или название компании.", product: "Выберите изделие или группу продукции." },
+      greeting: "Здравствуйте! Просим сообщить цену и условия поставки.", name: "Имя / компания", destination: "Место доставки", product: "Изделие", model: "Модель / артикул", quantity: "Количество", details: "Требования", optional: "Уточняется", subject: "Запрос цены", page: "Страница", email: "Подготовить письмо", note: "Проверьте текст и отправьте запрос в WhatsApp или в своей почтовой программе. Если приложение не открылось, скопируйте текст ниже и отправьте его на zhengcolin1@gmail.com.", copy: "Текст запроса для копирования", draft: "Черновик запроса"
+    },
+    en: {
+      requiredFields: { name: "Please enter your name or company name.", product: "Please select a product or product family." },
+      greeting: "Hello, I would like to discuss a fire-protection product requirement.", name: "Name / company", destination: "Destination", product: "Product", quantity: "Estimated quantity", details: "Requirements", optional: "To be confirmed", subject: "Product inquiry", page: "Product page", email: "Open email draft", note: "Review and send your message in WhatsApp or your email app. If an app does not open, copy the inquiry text below and email zhengcolin1@gmail.com.", copy: "Inquiry text to copy", draft: "Inquiry draft"
+    },
+    ar: {
+      requiredFields: { name: "يرجى إدخال اسمك أو اسم الشركة.", product: "يرجى اختيار منتج أو فئة منتجات." },
+      greeting: "مرحباً، أود مناقشة طلب لمعدات مكافحة الحريق.", name: "الاسم / الشركة", destination: "الوجهة", product: "المنتج", quantity: "الكمية التقديرية", details: "المتطلبات", optional: "تُحدد لاحقاً", subject: "استفسار عن المنتج", page: "صفحة المنتج", email: "فتح مسودة بريد إلكتروني", note: "راجع الرسالة وأرسلها في WhatsApp أو تطبيق البريد. إذا لم يفتح التطبيق، انسخ نص الاستفسار أدناه وأرسله إلى zhengcolin1@gmail.com.", copy: "نص الاستفسار للنسخ", draft: "مسودة الاستفسار"
+    },
+    zh: {
+      requiredFields: { name: "请输入您的姓名或公司名称。", product: "请选择产品或产品类别。" },
+      greeting: "您好，我想咨询以下消防产品需求。", name: "姓名 / 公司", destination: "目的地", product: "产品", quantity: "预计数量", details: "需求", optional: "待确认", subject: "产品询价", page: "产品页面", email: "打开邮件草稿", note: "请在 WhatsApp 或邮件应用中检查并发送消息。如应用未打开，可复制下方询盘文本并发邮件至 zhengcolin1@gmail.com。", copy: "可复制的询盘文本", draft: "询盘草稿"
+    }
   };
   const copy = strings[language] || strings.en;
   const pageUrl = document.querySelector('link[rel="canonical"]')?.href || location.href;
@@ -68,18 +89,17 @@
   }
   document.querySelectorAll("[data-inquiry-form]").forEach(form => {
     // Browser validation follows the browser's UI language, not the page language.
-    if (copy.requiredFields) {
-      for (const field of form.querySelectorAll("[required]")) {
-        const message = copy.requiredFields[field.name];
-        if (!message) continue;
-        field.addEventListener("invalid", () => {
-          if (field.validity.valueMissing) field.setCustomValidity(message);
-        });
-        const clearMessage = () => field.setCustomValidity("");
-        field.addEventListener("input", clearMessage);
-        field.addEventListener("change", clearMessage);
-        form.addEventListener("reset", clearMessage);
-      }
+    for (const field of form.querySelectorAll("[required]")) {
+      const message = copy.requiredFields[field.name];
+      if (!message) continue;
+      if (field.name === "name") field.pattern = ".*\\S.*";
+      field.addEventListener("invalid", () => {
+        if (field.validity.valueMissing || field.validity.patternMismatch) field.setCustomValidity(message);
+      });
+      const clearMessage = () => field.setCustomValidity("");
+      field.addEventListener("input", clearMessage);
+      field.addEventListener("change", clearMessage);
+      form.addEventListener("reset", clearMessage);
     }
     const note = form.querySelector("[data-inquiry-note]");
     if (note) note.textContent = copy.note;
@@ -127,7 +147,12 @@
   if (!document.body.dataset.siteRouteId?.startsWith("product:") && !/\/products\/.+\.html$/.test(location.pathname)) return;
   if (document.querySelector("#inquiry[data-model-inquiry]")) return;
   const name = document.querySelector("main h1, h1")?.textContent.trim() || "CHUANWEI FIRE";
-  const body = [copy.greeting, "", `${copy.product}: ${name}`, `${copy.page}: ${pageUrl}`, "", `${copy.details}:`].join("\n");
+  // The generated product draft may include configuration-specific questions.
+  const inquiryMail = document.querySelector('#inquiry a[href^="mailto:"]:not([data-model-draft="true"])');
+  const prepared = inquiryMail?.href && new URL(inquiryMail.href).searchParams.get("body");
+  const body = prepared?.includes(pageUrl)
+    ? prepared.replaceAll("&amp;", "&")
+    : [copy.greeting, "", `${copy.product}: ${name}`, `${copy.page}: ${pageUrl}`, "", `${copy.details}:`].join("\n");
   document.querySelectorAll('a[href^="mailto:"]').forEach(link => {
     if (link.getAttribute("data-model-draft") === "true") return;
     const address = link.getAttribute("href").slice(7).split("?")[0];

@@ -3,6 +3,7 @@ import { indonesianDraftCopy } from './indonesian-draft-copy.mjs';
 import { thaiDraftCopy } from './thai-draft-copy.mjs';
 import { vietnameseDraftCopy } from './vietnamese-draft-copy.mjs';
 import { malayDraftCopy } from './malay-draft-copy.mjs';
+import { turkishDraftCopy } from './turkish-draft-copy.mjs';
 
 const fields = {
   'air supply requirement': 'Требования к подаче воздуха', 'cabinet type': 'Тип шкафа', configuration: 'Исполнение',
@@ -183,4 +184,8 @@ export function vietnameseDraftHref(href, context) {
 
 export function malayDraftHref(href, context) {
   return localizeDraftHref(href, { ...context, copy: malayDraftCopy });
+}
+
+export function turkishDraftHref(href, context) {
+  return localizeDraftHref(href, { ...context, copy: turkishDraftCopy });
 }

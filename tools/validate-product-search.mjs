@@ -47,6 +47,18 @@ for (const page of pages) {
   }
   check(matches('DN100').length > 0 && matches('DN100').length === matches('DN 100').length, `${page.locale}: spaced DN queries match canonical DN`);
   check(matches('DN 100', 'system-valves').some(item => item.href.includes('wet-alarm-check')), `${page.locale}: DN100 finds wet alarm`);
+  for (const [query, canonical] of [['DN ١٥٠', 'DN150'], ['DN۱۵۰', 'DN150'], ['DN๑๕๐', 'DN150'], ['HS-٠٢٠', 'HS-020']]) {
+    const expected = matches(canonical).map(item => item.href);
+    assert(expected.length > 0, canonical);
+    assert.deepEqual(matches(query).map(item => item.href), expected, `${page.locale}: ${query} matches ${canonical}`);
+    checks += 1;
+  }
+  for (const size of [15, 20, 25]) {
+    const wetAlarm = item => item.href.includes('wet-alarm-check');
+    check(matches('DN ' + size).length > 0 && !matches('DN' + size).some(wetAlarm),
+      `${page.locale}: DN${size} excludes the distinct DN${size}0 wet alarm size`);
+    check(matches('DN ' + size + '0').some(wetAlarm), `${page.locale}: DN${size}0 still finds its matching wet alarm`);
+  }
   const explosionProof = matches('explosion proof DN100', 'system-valves');
   check(explosionProof.length === 1 && explosionProof[0].href.includes('explosion-proof-waterflow-switches'), `${page.locale}: explosion-proof DN100 finds its own photographed product`);
   check(matches('防爆水流指示器 DN 200', 'system-valves').some(item => item.href.includes('explosion-proof-waterflow-switches')), `${page.locale}: Chinese alias and spaced DN200 find the confirmed explosion-proof size option`);

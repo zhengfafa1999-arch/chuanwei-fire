@@ -11,7 +11,7 @@
     };
     const openModal = (src, alt) => {
       modalImage.src = src;
-      const imageLabels = { id: 'Gambar produk', ru: 'Изображение изделия', th: 'รูปสินค้า', vi: 'Ảnh sản phẩm', ms: 'Imej produk' };
+      const imageLabels = { id: 'Gambar produk', ru: 'Изображение изделия', th: 'รูปสินค้า', vi: 'Ảnh sản phẩm', ms: 'Imej produk', tr: 'Ürün görseli' };
       modalImage.alt = alt || imageLabels[document.documentElement.lang] || 'Product image';
       modal.classList.add("open");
       document.body.style.overflow = "hidden";

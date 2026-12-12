@@ -20,6 +20,13 @@
   const storageKey = "chuanweifire.analytics-consent.v1";
   const safePageLocation = `${window.location.origin}${window.location.pathname}`;
   const messages = {
+    tr: {
+      title: "Ziyaret istatistiklerinin toplanmasına izin veriyor musunuz?",
+      body: "İzin verirseniz Google Analytics, ziyaretleri ve teklif bağlantılarına yapılan tıklamaları ölçer. Forma girdiğiniz bilgileri Google Analytics'e göndermeyiz.",
+      accept: "İstatistiklere izin ver",
+      reject: "Reddet",
+      settings: "İstatistik ayarları"
+    },
     ms: {
       title: "Benarkan pengumpulan statistik lawatan?",
       body: "Dengan kebenaran anda, Google Analytics merekodkan lawatan dan klik pada pautan pertanyaan. Kami tidak menghantar maklumat yang anda isi dalam borang pertanyaan kepada Google Analytics.",

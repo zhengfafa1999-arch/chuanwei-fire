@@ -3,12 +3,37 @@ import { createSeoMetadata } from "./seo.js";
 import { createSiteNavigation } from "./navigation.js";
 import { localizedText } from "./productDirectory.js";
 import { PRODUCT_BROWSE_GROUPS } from './productBrowseGroups.js';
+import { familyThumbnail } from './catalogThumbnails.js';
 import { versionedProductImage } from '../lib/public-asset-versions.js';
 import chinese from "./homeChinese.js";
 import { qualificationDocuments } from '../lib/qualification-documents.js';
 import { projectReferences } from '../lib/project-references.js';
 
 const arabic = {
+  "Machining workshop used for fire protection equipment production": "ورشة تصنيع مكونات معدات مكافحة الحريق",
+  "Machining process": "عمليات تشغيل المعادن",
+  "Batch production of fire hydrants": "إنتاج صنابير الحريق على دفعات",
+  "Product warehouse": "مستودع المنتجات",
+  "Manufacturing base in Quanzhou Fujian": "منشأة التصنيع في تشيوانتشو بمقاطعة فوجيان",
+  "Illustrative kraft carton packaging option": "مثال على التغليف بكرتون كرافت",
+  "Illustrative custom color carton": "مثال على كرتون ملون مخصص",
+  "Illustrative wooden case packaging": "مثال على التغليف بصندوق خشبي",
+  "View ISO 9001 certificate": "عرض شهادة ISO 9001",
+  "View ISO 14001 certificate": "عرض شهادة ISO 14001",
+  "View ISO 45001 certificate": "عرض شهادة ISO 45001",
+  "ISO 9001 quality management system certificate": "شهادة نظام إدارة الجودة ISO 9001",
+  "ISO 14001 environmental management system certificate": "شهادة نظام الإدارة البيئية ISO 14001",
+  "ISO 45001 occupational health and safety management system certificate": "شهادة نظام إدارة السلامة والصحة المهنية ISO 45001",
+  "Certificate preview": "معاينة الشهادة",
+  "Close": "إغلاق",
+  "May 13, 2025": "13 مايو 2025",
+  "May 12, 2028": "12 مايو 2028",
+  "Dec. 08, 2028": "8 ديسمبر 2028",
+  "Email: zhengcolin1@gmail.com": "البريد الإلكتروني: zhengcolin1@gmail.com",
+  "WhatsApp Chat": "المحادثة عبر واتساب",
+  "Facebook Page": "صفحة فيسبوك",
+  "LinkedIn Profile": "الملف على لينكدإن",
+  "Hello, I'm interested in your products": "مرحباً، أنا مهتم بمنتجاتكم.",
   "Fire Sprinklers & System Components": "رشاشات الحريق ومكونات الأنظمة",
   "Sprinklers, valves and fire-water-system components for distributors, trading partners and private-label orders.": "رشاشات وصمامات ومكونات أنظمة مياه مكافحة الحريق للموزعين والشركاء التجاريين وطلبات العلامة الخاصة.",
   "Request a Quote": "اطلب عرض سعر",
@@ -190,19 +215,26 @@ const pages = [
   }
 ];
 
+const homeFamilies = PRODUCT_BROWSE_GROUPS.map(family => ({
+  ...family,
+  image: familyThumbnail(family.image) || family.image
+}));
+const chatMessage = "Hello, I'm interested in your products";
+
 export default pages.map((page) => {
   const navigation = createSiteNavigation("home", page.languageCode, page.outputPath);
-  const families = PRODUCT_BROWSE_GROUPS.map((family) => ({
+  const families = homeFamilies.map(family => ({
     id: family.id,
     name: localizedText(family.name, page.languageCode),
     englishName: family.name.en,
     description: localizedText(family.description, page.languageCode),
-    image: versionedProductImage(family.image, `${page.assetPrefix}${family.image}`),
+    image: versionedProductImage(family.image, page.assetPrefix + family.image),
     href: `${navigation.productsHref}?q=&category=${family.id}`
   }));
 
   return {
     ...page,
+    chatHref: `https://wa.me/8617326528368?text=${encodeURIComponent(page.translations[chatMessage] || chatMessage)}`,
     projects: projectReferences(page.languageCode, page.assetPrefix, page.outputPath),
     patents: qualificationDocuments(page.languageCode, page.assetPrefix, { featured: true, allHref: `${navigation.primaryItems.find(item => item.id === 'downloads').href}#patents` }),
     families,

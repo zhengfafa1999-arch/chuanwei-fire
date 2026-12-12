@@ -8,9 +8,11 @@ const { chromium } = require("playwright");
 const root = path.resolve(__dirname, "..");
 const origin = "https://chuanweifire.com";
 const locale = process.argv[2] || "ru";
-assert(["ru", "id", "th", "vi", "ms"].includes(locale), "Expected locale ru, id, th, vi or ms");
+assert(["ru", "id", "th", "vi", "ms", "tr"].includes(locale), "Expected locale ru, id, th, vi, ms or tr");
 const languageLink = `[data-site-language-choice="${locale}"]`;
 const copy = {
+  tr: { customer: "Deneme & Şirket", pageTwo: /Sayfa 2 \/ \d+/, search: "hidrant", quantity: "Tahmini miktar: 20", grooved: /yivli/i,
+    requiredName: "Lütfen adınızı veya firma adını girin.", requiredProduct: "Lütfen bir ürün veya ürün grubu seçin.", caption: /Ürün detay çizimi/i },
   ms: { customer: "Ujian & Syarikat", pageTwo: /Halaman 2 daripada \d+/, search: "pili bomba", quantity: "Anggaran kuantiti: 20", grooved: /alur/i,
     requiredName: "Sila masukkan nama anda atau nama syarikat.", requiredProduct: "Sila pilih produk atau kumpulan produk.", caption: /ilustrasi ciri/i },
   ru: { customer: "Проверка & компания", pageTwo: /Страница 2 из \d+/, search: "гидрант", quantity: "Количество: 20", grooved: /желобчат|грувлок|муфтов/i },
@@ -109,6 +111,30 @@ async function runViewport(browser, width) {
     await page.locator("[data-finder-reset]").click();
     await page.locator("#product-search").fill(copy.search);
     assert(await cards.count() > 0, "Localized product-name search failed");
+    if (locale === "tr") {
+      for (const [first, second] of [["yangın", "YANGIN"], ["yivli", "YİVLİ"]]) {
+        await page.locator("#product-search").fill(first);
+        const expected = await cards.locator("h3").allTextContents();
+        assert(expected.length > 0, first);
+        await page.locator("#product-search").fill(second);
+        assert.deepEqual(await cards.locator("h3").allTextContents(), expected, second);
+      }
+    }
+    for (const [model, anchor] of [
+      ["ZSTWB34/120", "#configuration-ss-1"],
+      ["QZ3.5/7.5", "#configuration-qz65"],
+      ["ZSTDY80-141°C Q5A", "#configuration-zstdy80-141-q5a"]
+    ]) {
+      await page.locator("#product-search").fill(model);
+      assert.equal(await cards.count(), 1, model);
+      const links = cards.locator(".product-card__image, h3 a, .product-card__link");
+      assert.deepEqual(await links.evaluateAll(nodes => nodes.map(link => link.hash)), [anchor, anchor, anchor], model);
+      await cards.locator("h3 a").click();
+      assert.equal(new URL(page.url()).hash, anchor);
+      assert.equal(await page.locator(anchor).count(), 1, model);
+      await page.goBack();
+      assert.equal(await page.locator("#product-search").inputValue(), model);
+    }
     await page.locator("#product-search").fill("XYZ-00000");
     await page.locator("[data-finder-empty]").waitFor({ state: "visible" });
     assert.equal(await cards.count(), 0);

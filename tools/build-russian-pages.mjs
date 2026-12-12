@@ -9,9 +9,10 @@ import { indonesianIllustrations } from '../site-src/lib/indonesian-media.js';
 import { translateThai } from '../site-src/lib/thai-text.js';
 import { translateVietnamese } from '../site-src/lib/vietnamese-text.js';
 import { translateMalay } from '../site-src/lib/malay-text.js';
+import { translateTurkish } from '../site-src/lib/turkish-text.js';
 import { versionedProductImage } from '../site-src/lib/public-asset-versions.js';
 import { translateRussian } from '../site-src/lib/russian-text.js';
-import { russianDraftHref, indonesianDraftHref, thaiDraftHref, vietnameseDraftHref, malayDraftHref } from './lib/russian-drafts.mjs';
+import { russianDraftHref, indonesianDraftHref, thaiDraftHref, vietnameseDraftHref, malayDraftHref, turkishDraftHref } from './lib/russian-drafts.mjs';
 import { addLocalizedModelLinks } from './lib/russian-model-links.mjs';
 
 const language = process.argv[2] || 'ru';
@@ -20,7 +21,8 @@ const editions = {
   id: { languageName: 'Indonesian', translate: translateIndonesian, localizeDraft: indonesianDraftHref, illustrations: indonesianIllustrations },
   th: { languageName: 'Thai', translate: translateThai, localizeDraft: thaiDraftHref },
   vi: { languageName: 'Vietnamese', translate: translateVietnamese, localizeDraft: vietnameseDraftHref },
-  ms: { languageName: 'Malay', translate: translateMalay, localizeDraft: malayDraftHref }
+  ms: { languageName: 'Malay', translate: translateMalay, localizeDraft: malayDraftHref },
+  tr: { languageName: 'Turkish', translate: translateTurkish, localizeDraft: turkishDraftHref }
 };
 if (!Object.hasOwn(editions, language)) throw new Error('Unsupported counterpart language: ' + language);
 const { languageName, translate, localizeDraft, illustrations } = editions[language];
@@ -73,11 +75,16 @@ function translateElement(node, source, destination) {
   }
   if (node.name === 'script') return;
   for (const child of node.children || []) translateElement(child, source, destination);
-  // Retain the original model/size aliases and add the localized terms shown on the card.
-  for (const attribute of ['data-search', 'data-related-search']) {
-    if (attribute in node.attribs) {
-      node.attribs[attribute] += ' ' + DomUtils.textContent(node).replace(/\s+/g, ' ').trim();
-    }
+  // Keep each supplemental model in its own index so its name opens the
+  // matching configuration and photo instead of the default product.
+  if ('data-related-search' in node.attribs) {
+    node.attribs['data-related-search'] += ' ' + node.attribs['data-model-name'];
+  }
+  if ('data-search' in node.attribs) {
+    const fields = DomUtils.findAll(child => child.name === 'h3' || child.name === 'p' ||
+      (child.name === 'a' && child.parent?.name === 'nav' && !('data-related-model' in child.attribs)), node.children);
+    const terms = fields.map(field => DomUtils.textContent(field)).join(' ');
+    node.attribs['data-search'] += ' ' + terms.replace(/\s+/gu, ' ').trim();
   }
 }
 

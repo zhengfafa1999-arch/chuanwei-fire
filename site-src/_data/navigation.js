@@ -6,12 +6,26 @@ import indonesianNames from '../content/id/navigation-text.json' with { type: 'j
 import thaiNames from '../content/th/navigation-text.json' with { type: 'json' };
 import vietnameseNames from '../content/vi/navigation-text.json' with { type: 'json' };
 import malayNames from '../content/ms/navigation-text.json' with { type: 'json' };
+import turkishNames from '../content/tr/navigation-text.json' with { type: 'json' };
 
 const PRIMARY_ROUTE_IDS = ["home", "products", "about", "downloads", "contact"];
-const LANGUAGE_LABELS = { en: "EN", zh: "中", ar: "العربية", ru: "Русский", id: "ID", th: "ไทย", vi: "VI", ms: "MS" };
-const LANGUAGE_NAMES = { en: "English", zh: "中文", ar: "العربية", ru: "Русский", id: "Bahasa Indonesia", th: "ภาษาไทย", vi: "Tiếng Việt", ms: "Bahasa Melayu" };
+const LANGUAGE_LABELS = { en: "EN", zh: "中", ar: "العربية", ru: "Русский", id: "ID", th: "ไทย", vi: "VI", ms: "MS", tr: "TR" };
+const LANGUAGE_NAMES = { en: "English", zh: "中文", ar: "العربية", ru: "Русский", id: "Bahasa Indonesia", th: "ภาษาไทย", vi: "Tiếng Việt", ms: "Bahasa Melayu", tr: "Türkçe" };
 
 const COPY = {
+  tr: {
+    brandTagline: "Yangından korunma ekipmanları üreticisi",
+    menu: "Ana menüyü aç",
+    primaryLabel: "Ana menü",
+    languageLabel: "Dil seçimi",
+    quote: "Teklif isteyin",
+    nav: { home: "Ana sayfa", products: "Ürünler", about: "Hakkımızda", downloads: "Katalog ve belgeler", contact: "İletişim" },
+    fallback: "bu modeli katalogda görüntüle",
+    backToCategory: "Ürün kategorisine dön",
+    productDirectory: "Ürün kataloğu",
+    viewCategory: "Kategoriyi görüntüle",
+    companyWebsite: "Şirketin web sitesi"
+  },
   ms: {
     brandTagline: "Pengeluar peralatan perlindungan kebakaran",
     menu: "Buka menu utama",
@@ -123,7 +137,7 @@ function routeLocale(routeId, locale) {
 }
 
 function menuName(name, locale) {
-  const dictionary = { ru: russianNames, id: indonesianNames, th: thaiNames, vi: vietnameseNames, ms: malayNames }[locale];
+  const dictionary = { ru: russianNames, id: indonesianNames, th: thaiNames, vi: vietnameseNames, ms: malayNames, tr: turkishNames }[locale];
   if (!dictionary) return name[locale] || name.en;
   const translated = name[locale] || dictionary[name.en];
   if (!translated) throw new Error(`Missing ${locale} navigation name: ${name.en}`);
