@@ -6,12 +6,23 @@ import { thaiCoupling } from '../lib/thai-coupling.js';
 import { vietnameseCoupling } from '../lib/vietnamese-coupling.js';
 import { malayCoupling } from '../lib/malay-coupling.js';
 import { turkishCoupling } from '../lib/turkish-coupling.js';
+import { spanishCoupling, frenchCoupling } from '../lib/localized-gost-coupling.js';
 import { russianProducts } from '../lib/russian-products.js';
 
 // The English catalog groups these GOST models on a larger page. Keep their
 // existing Russian detail URL in addition to the full Russian catalog counterpart.
 const product = russianProducts.find(item => item.routeId === 'product:gost-fire-hose-coupling');
 const copy = {
+  es: {
+    skip: 'Saltar al contenido', quote: 'Solicitar cotización de', choose: 'Seleccionar modelo',
+    specs: 'Especificaciones técnicas', sizes: 'Modelos y medidas', inquiry: 'Datos para la cotización',
+    prepare: 'Preparar solicitud de cotización', chooseQuote: 'Seleccione un modelo para solicitar una cotización'
+  },
+  fr: {
+    skip: 'Aller au contenu', quote: 'Demander un devis pour', choose: 'Choisir un modèle',
+    specs: 'Caractéristiques techniques', sizes: 'Modèles et dimensions', inquiry: 'Informations nécessaires au devis',
+    prepare: 'Préparer une demande de devis', chooseQuote: 'Choisissez un modèle pour demander un devis'
+  },
   tr: {
     skip: 'İçeriğe geç', quote: 'Teklif isteyin —', choose: 'Model seçin',
     specs: 'Teknik özellikler', sizes: 'Modeller ve ölçüler', inquiry: 'Teklif için gerekli bilgiler',
@@ -43,7 +54,7 @@ const copy = {
     prepare: 'Siapkan permintaan penawaran', chooseQuote: 'Pilih model untuk penawaran'
   }
 };
-export default Object.entries({ ru: product, id: indonesianCoupling, th: thaiCoupling, vi: vietnameseCoupling, ms: malayCoupling, tr: turkishCoupling }).map(([language, product]) => {
+export default Object.entries({ ru: product, id: indonesianCoupling, th: thaiCoupling, vi: vietnameseCoupling, ms: malayCoupling, tr: turkishCoupling, es: spanishCoupling, fr: frenchCoupling }).map(([language, product]) => {
   const { routeId, title, description, image } = product;
   const outputPath = SITE_ROUTES[routeId].locales[language].outputPath;
   return {

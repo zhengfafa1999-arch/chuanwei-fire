@@ -20,6 +20,20 @@
   const storageKey = "chuanweifire.analytics-consent.v1";
   const safePageLocation = `${window.location.origin}${window.location.pathname}`;
   const messages = {
+    es: {
+      title: "¿Permite el uso de estadísticas de visitas?",
+      body: "Con su permiso, Google Analytics registra las visitas y los clics en los enlaces de consulta. No enviamos a Google Analytics los datos que introduce en el formulario.",
+      accept: "Permitir estadísticas",
+      reject: "Rechazar",
+      settings: "Preferencias de análisis"
+    },
+    fr: {
+      title: "Autorisez-vous la mesure d’audience ?",
+      body: "Avec votre accord, Google Analytics mesure les visites et les clics sur les liens de demande de devis. Nous ne transmettons pas à Google Analytics les données saisies dans le formulaire.",
+      accept: "Accepter",
+      reject: "Refuser",
+      settings: "Paramètres de mesure d’audience"
+    },
     tr: {
       title: "Ziyaret istatistiklerinin toplanmasına izin veriyor musunuz?",
       body: "İzin verirseniz Google Analytics, ziyaretleri ve teklif bağlantılarına yapılan tıklamaları ölçer. Forma girdiğiniz bilgileri Google Analytics'e göndermeyiz.",

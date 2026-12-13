@@ -3,6 +3,8 @@ import { indonesianDraftCopy } from './indonesian-draft-copy.mjs';
 import { thaiDraftCopy } from './thai-draft-copy.mjs';
 import { vietnameseDraftCopy } from './vietnamese-draft-copy.mjs';
 import { malayDraftCopy } from './malay-draft-copy.mjs';
+import { spanishDraftCopy } from './spanish-draft-copy.mjs';
+import { frenchDraftCopy } from './french-draft-copy.mjs';
 import { turkishDraftCopy } from './turkish-draft-copy.mjs';
 
 const fields = {
@@ -138,7 +140,7 @@ function translateLine(line, context) {
 }
 
 /** Localize the draft without changing the selected sales channel or recipient. */
-function localizeDraftHref(href, context) {
+export function localizeDraftHref(href, context) {
   if (!/^(?:mailto:|https?:\/\/wa\.me\/)/i.test(href)) return href;
   const url = new URL(href);
   for (const key of ['text', 'body', 'subject']) {
@@ -184,6 +186,14 @@ export function vietnameseDraftHref(href, context) {
 
 export function malayDraftHref(href, context) {
   return localizeDraftHref(href, { ...context, copy: malayDraftCopy });
+}
+
+export function spanishDraftHref(href, context) {
+  return localizeDraftHref(href, { ...context, copy: spanishDraftCopy });
+}
+
+export function frenchDraftHref(href, context) {
+  return localizeDraftHref(href, { ...context, copy: frenchDraftCopy });
 }
 
 export function turkishDraftHref(href, context) {

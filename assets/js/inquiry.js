@@ -4,6 +4,24 @@
   document.documentElement.dataset.inquiryReady = "true";
   const language = document.body.dataset.siteLanguage || document.documentElement.lang;
   const strings = {
+    fr: {
+      greeting: "Bonjour, je souhaite obtenir un devis pour le matériel de protection incendie suivant.",
+      name: "Nom / entreprise", destination: "Lieu de livraison", product: "Produit",
+      model: "Modèle / référence", quantity: "Quantité estimée", details: "Exigences",
+      requiredFields: { name: "Veuillez saisir votre nom ou celui de votre entreprise.", product: "Veuillez sélectionner un produit ou une famille de produits." },
+      optional: "À confirmer", subject: "Demande de devis", page: "Page du produit",
+      email: "Préparer un e-mail", copy: "Texte de la demande à copier", draft: "Brouillon de la demande",
+      note: "Vérifiez et envoyez votre demande dans WhatsApp ou votre messagerie. Si l’application ne s’ouvre pas, copiez le texte ci-dessous et envoyez-le à zhengcolin1@gmail.com."
+    },
+    es: {
+      greeting: "Hola, me gustaría solicitar una cotización para los siguientes equipos de protección contra incendios.",
+      name: "Nombre / empresa", destination: "Destino", product: "Producto",
+      model: "Modelo / referencia", quantity: "Cantidad estimada", details: "Requisitos",
+      requiredFields: { name: "Indique su nombre o el de su empresa.", product: "Seleccione un producto o una familia de productos." },
+      optional: "Por confirmar", subject: "Solicitud de cotización", page: "Página del producto",
+      email: "Abrir borrador de correo", copy: "Texto de la consulta para copiar", draft: "Borrador de la consulta",
+      note: "Revise y envíe su mensaje en WhatsApp o en su aplicación de correo. Si la aplicación no se abre, copie el texto de abajo y envíelo a zhengcolin1@gmail.com."
+    },
     tr: {
       greeting: "Merhaba, aşağıdaki yangın koruma ekipmanları için fiyat teklifi almak istiyorum.",
       name: "Ad / Firma", destination: "Teslimat yeri", product: "Ürün",
@@ -54,10 +72,12 @@
       greeting: "Здравствуйте! Просим сообщить цену и условия поставки.", name: "Имя / компания", destination: "Место доставки", product: "Изделие", model: "Модель / артикул", quantity: "Количество", details: "Требования", optional: "Уточняется", subject: "Запрос цены", page: "Страница", email: "Подготовить письмо", note: "Проверьте текст и отправьте запрос в WhatsApp или в своей почтовой программе. Если приложение не открылось, скопируйте текст ниже и отправьте его на zhengcolin1@gmail.com.", copy: "Текст запроса для копирования", draft: "Черновик запроса"
     },
     en: {
+      model: "Model / reference",
       requiredFields: { name: "Please enter your name or company name.", product: "Please select a product or product family." },
       greeting: "Hello, I would like to discuss a fire-protection product requirement.", name: "Name / company", destination: "Destination", product: "Product", quantity: "Estimated quantity", details: "Requirements", optional: "To be confirmed", subject: "Product inquiry", page: "Product page", email: "Open email draft", note: "Review and send your message in WhatsApp or your email app. If an app does not open, copy the inquiry text below and email zhengcolin1@gmail.com.", copy: "Inquiry text to copy", draft: "Inquiry draft"
     },
     ar: {
+      model: "الموديل / الرقم المرجعي",
       requiredFields: { name: "يرجى إدخال اسمك أو اسم الشركة.", product: "يرجى اختيار منتج أو فئة منتجات." },
       greeting: "مرحباً، أود مناقشة طلب لمعدات مكافحة الحريق.", name: "الاسم / الشركة", destination: "الوجهة", product: "المنتج", quantity: "الكمية التقديرية", details: "المتطلبات", optional: "تُحدد لاحقاً", subject: "استفسار عن المنتج", page: "صفحة المنتج", email: "فتح مسودة بريد إلكتروني", note: "راجع الرسالة وأرسلها في WhatsApp أو تطبيق البريد. إذا لم يفتح التطبيق، انسخ نص الاستفسار أدناه وأرسله إلى zhengcolin1@gmail.com.", copy: "نص الاستفسار للنسخ", draft: "مسودة الاستفسار"
     },
@@ -67,6 +87,18 @@
     }
   };
   const copy = strings[language] || strings.en;
+  const requests = {
+    en: { datasheet: "Please send the technical data sheet for the selected model.", drawing: "Please confirm whether you can review my drawing or sample for this product." },
+    ar: { datasheet: "يرجى إرسال ورقة البيانات الفنية للموديل المحدد.", drawing: "يرجى تأكيد إمكانية مراجعة الرسم أو العينة الخاصة بي لهذا المنتج." },
+    ru: { datasheet: "Пришлите, пожалуйста, техническое описание выбранной модели.", drawing: "Подскажите, сможете ли вы проверить наш чертёж или образец для этого изделия." },
+    tr: { datasheet: "Seçtiğim modelin teknik bilgi formunu rica ediyorum.", drawing: "Bu ürün için çizimimi veya numunemi inceleyebilir misiniz?" },
+    th: { datasheet: "กรุณาส่งเอกสารข้อมูลทางเทคนิคของรุ่นที่เลือก", drawing: "กรุณายืนยันว่าสามารถตรวจสอบแบบหรือตัวอย่างของฉันสำหรับสินค้านี้ได้หรือไม่" },
+    vi: { datasheet: "Vui lòng gửi bảng thông số kỹ thuật của mẫu đã chọn.", drawing: "Vui lòng xác nhận quý công ty có thể xem xét bản vẽ hoặc mẫu của tôi cho sản phẩm này không." },
+    ms: { datasheet: "Sila hantar helaian data teknikal untuk model yang dipilih.", drawing: "Bolehkah pihak tuan menyemak lukisan atau sampel saya untuk produk ini?" },
+    id: { datasheet: "Mohon kirimkan lembar data teknis untuk model yang dipilih.", drawing: "Apakah Anda dapat meninjau gambar atau sampel saya untuk produk ini?" },
+    es: { datasheet: "Por favor, envíenme la ficha técnica del modelo seleccionado.", drawing: "¿Podrían revisar mi plano o muestra para este producto?" },
+    fr: { datasheet: "Merci de m’envoyer la fiche technique du modèle sélectionné.", drawing: "Pouvez-vous examiner mon plan ou mon échantillon pour ce produit ?" }
+  };
   const pageUrl = document.querySelector('link[rel="canonical"]')?.href || location.href;
   function mailHref(subject, body, address = "zhengcolin1@gmail.com") {
     return `mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -87,6 +119,48 @@
     parent.append(box);
     return text;
   }
+  function carryFormAcrossLanguages(form, product, requestText) {
+    // One handoff in this tab. Never put customer-entered fields into the language URL.
+    const key = "chuanwei-inquiry-handoff";
+    const fields = ["name", "product", "model", "destination", "quantity", "details"];
+    const route = document.body.dataset.siteRouteId;
+    function context(url) {
+      return JSON.stringify([route, ...["product", "model", "request"].map(name => url.searchParams.get(name))]);
+    }
+    try {
+      const saved = sessionStorage.getItem(key);
+      sessionStorage.removeItem(key);
+      if (saved) {
+        const draft = JSON.parse(saved);
+        if (draft.language === language && draft.context === context(new URL(location.href)) &&
+            Date.now() < draft.expires && Array.from(product.options).some(item => item.value === draft.product)) {
+          for (const name of fields) {
+            const field = form.elements.namedItem(name);
+            if (field && typeof draft[name] === "string") field.value = draft[name];
+          }
+        }
+      }
+    } catch { /* Storage may be disabled. Keep the normal prefill and form controls. */ }
+    document.addEventListener("site-language-target", event => {
+      const target = event.detail;
+      const model = form.elements.namedItem("model");
+      if (model) {
+        if (product.value !== target.searchParams.get("product")) target.searchParams.delete("product");
+        if (!target.searchParams.has("product") || model.value !== target.searchParams.get("model")) target.searchParams.delete("model");
+      }
+      if (fields.some(name => form.elements.namedItem(name)?.value)) target.hash = route === "home" ? "contact" : "inquiry";
+    });
+    document.addEventListener("click", event => {
+      const link = event.target.closest("[data-site-language-choice]");
+      if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.target === "_blank") return;
+      const draft = { language: link.dataset.siteLanguageChoice, context: context(new URL(link.href)), expires: Date.now() + 60000 };
+      for (const name of fields) {
+        const field = form.elements.namedItem(name);
+        if (field && !(name === "details" && field.value === requestText)) draft[name] = field.value;
+      }
+      try { sessionStorage.setItem(key, JSON.stringify(draft)); } catch { /* Continue without a draft. */ }
+    });
+  }
   document.querySelectorAll("[data-inquiry-form]").forEach(form => {
     // Browser validation follows the browser's UI language, not the page language.
     for (const field of form.querySelectorAll("[required]")) {
@@ -105,8 +179,14 @@
     if (note) note.textContent = copy.note;
     const product = form.querySelector('[name="product"]');
     const supportsPrefill = form.hasAttribute("data-product-prefill");
+    let requestText = "";
     if (supportsPrefill) {
       const query = new URLSearchParams(location.search);
+      const request = query.get("request");
+      if (request === "datasheet" || request === "drawing") {
+        requestText = (requests[language] || requests.en)[request];
+        form.elements.namedItem("details").value = requestText;
+      }
       const selected = Array.from(product.options).find(option => option.dataset.productUrl && option.value === query.get("product"));
       const model = form.elements.namedItem("model");
       if (selected) {
@@ -116,6 +196,7 @@
       product.addEventListener("change", () => { model.value = ""; });
       form.querySelectorAll("button[data-inquiry-channel]").forEach(button => { button.disabled = false; });
     }
+    carryFormAcrossLanguages(form, product, requestText);
     const draft = preview(form, "");
     function message() {
       const data = new FormData(form);

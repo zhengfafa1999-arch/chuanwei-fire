@@ -5,6 +5,7 @@ export const VERSIONED_PUBLIC_ASSETS = [
   'css/catalog-pages.css',
   'css/site-navigation.css',
   'assets/js/inquiry.js',
+  'assets/js/inquiry-list.js',
   'assets/js/site-navigation.js',
   'assets/js/product-finder.js'
 ];

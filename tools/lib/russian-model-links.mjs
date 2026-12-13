@@ -16,6 +16,24 @@ const modelAnchor = 'configuration-p20-02';
 const russianProduct = new Map(russianProducts.map(product => [product.routeId, product]));
 const find = (root, predicate) => DomUtils.findOne(predicate, root.children);
 const labels = {
+  en: {
+    product: 'Product or product family', catalog: 'Products in the catalog', model: 'Model or reference number',
+    coupling: 'GOST fire hose couplings'
+  },
+  ar: {
+    product: 'المنتج أو فئة المنتجات', catalog: 'منتجات الكتالوج', model: 'الموديل أو الرقم المرجعي',
+    coupling: 'وصلات خراطيم الحريق من نوع GOST'
+  },
+  fr: {
+    product: 'Produit ou famille de produits', catalog: 'Produits du catalogue', model: 'Modèle ou référence',
+    quote: 'Demander un devis pour', details: 'Voir les raccords de tuyaux RHC-010 et RHC-011',
+    marker: 'data-french-coupling-details', coupling: 'Raccords de tuyaux d’incendie de type GOST'
+  },
+  es: {
+    product: 'Producto o familia de productos', catalog: 'Productos del catálogo', model: 'Modelo o referencia',
+    quote: 'Solicitar cotización para', details: 'Ver los acoples de manguera RHC-010 y RHC-011',
+    marker: 'data-spanish-coupling-details', coupling: 'Acoples de manguera contra incendios tipo GOST'
+  },
   tr: {
     product: 'Ürün veya ürün grubu', catalog: 'Katalogdaki ürünler', model: 'Model veya referans numarası',
     quote: 'Teklif isteyin —', details: 'RHC-010 ve RHC-011 hortum rakorlarının ayrıntılarını görüntüleyin',
@@ -54,12 +72,16 @@ function element(name, attributes, label) {
   return node;
 }
 
-function productName(id, route, { translate, copy }) {
-  if (route.locales.en?.status !== 'published') return copy.coupling;
-  const en = parseDocument(fs.readFileSync(route.locales.en.outputPath, 'utf8'));
-  const h1 = find(en, node => node.name === 'h1');
+function productName(id, route, { language, translate, copy }) {
+  // The dedicated GOST page is built separately. EN and AR use its catalog card.
+  const native = id === couplingId || language === 'ar';
+  const source = route.locales[native ? language : 'en'];
+  if (id === couplingId && (source.status !== 'published' || !fs.existsSync(source.outputPath))) return copy.coupling;
+  const doc = parseDocument(fs.readFileSync(source.outputPath, 'utf8'));
+  const h1 = find(doc, node => node.name === 'h1');
   if (!h1) throw new Error(`Missing inquiry product heading: ${id}`);
-  return translate(DomUtils.textContent(h1).trim().replace(/\s+/gu, ' '));
+  const title = DomUtils.textContent(h1).trim().replace(/\s+/gu, ' ');
+  return native ? title : translate(title);
 }
 
 function addProductPicker(doc, from, context) {
@@ -74,8 +96,12 @@ function addProductPicker(doc, from, context) {
   if (label) label.data = copy.product;
   const products = element('optgroup', { label: copy.catalog });
   const choices = Object.entries(SITE_ROUTES)
-    .filter(([, route]) => route.kind === 'product' && route.locales[language]?.status === 'published')
-    .map(([id, route]) => ({id, title:productName(id, route, context), url:getRoute(id, from).canonical}))
+    .filter(([id, route]) => route.kind === 'product' && (route.locales[language]?.status === 'published' || id === couplingId))
+    .map(([id, route]) => {
+      const { canonical, href } = getRoute(id, from);
+      const url = canonical || new URL(href, getRoute('contact', from).canonical).href;
+      return { id, title: productName(id, route, context), url };
+    })
     .sort((a, b) => a.title.localeCompare(b.title, language));
   for (const item of choices) {
     DomUtils.appendChild(products, element('option', {value:item.id, 'data-product-url':item.url}, item.title));
@@ -136,7 +162,7 @@ function linkCouplingConfiguration(doc, id, from, context) {
 
 export function addLocalizedModelLinks(doc, routeId, from, language, translate) {
   const context = { language, copy: labels[language], translate, getRoute: (id, path) => resolveSiteRoute(id, language, path) };
-  if (routeId === 'contact') addProductPicker(doc, from, context);
+  if (routeId === 'contact') return addProductPicker(doc, from, context);
   if (russianProduct.has(routeId) && routeId !== couplingId) addProductInquiry(doc, routeId, from, context);
   linkCouplingConfiguration(doc, routeId, from, context);
 }

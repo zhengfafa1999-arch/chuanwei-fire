@@ -1,5 +1,19 @@
 // Build-time inquiry drafts. Opening a link never sends a message.
 const draftStrings = {
+  fr: {
+    subject: "Demande de devis pour", listingGreeting: "Bonjour, je souhaite obtenir un devis pour les produits suivants.",
+    name: "Nom / entreprise", category: "Catégorie de produits", page: "Page",
+    listingDetails: "Modèle / dimensions / raccordement / quantité / lieu de livraison (si connus) :",
+    greeting: "Bonjour, je souhaite obtenir un devis pour ce produit.", product: "Produit",
+    productPage: "Page du produit", details: "Dimensions / quantité / lieu de livraison / exigences :"
+  },
+  es: {
+    subject: "Solicitud de cotización:", listingGreeting: "Hola, me gustaría solicitar una cotización para los siguientes productos.",
+    name: "Nombre / empresa", category: "Categoría de productos", page: "Página",
+    listingDetails: "Modelo / tamaño / conexión / cantidad / destino (si se conocen):",
+    greeting: "Hola, me gustaría solicitar una cotización para este producto.", product: "Producto",
+    productPage: "Página del producto", details: "Tamaño / cantidad / destino / requisitos:"
+  },
   tr: {
     subject: "Fiyat teklifi talebi:", listingGreeting: "Merhaba, aşağıdaki ürünler hakkında bilgi almak istiyorum.",
     name: "Ad / Firma", category: "Ürün kategorisi", page: "Sayfa",

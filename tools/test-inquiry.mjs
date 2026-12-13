@@ -6,7 +6,7 @@ import { productEmailDraft, withInquiryDrafts, listingInquiryDrafts, russianInqu
 const helper = fs.readFileSync(new URL("../assets/js/inquiry.js", import.meta.url), "utf8");
 const canonical = "https://chuanweifire.com/products/消防喷头/standard-response-fire-sprinkler.html";
 const productName = "Sprinkler & valve + 68°C";
-for (const locale of ["en", "ar", "ru"]) {
+for (const locale of ["en", "ar", "ru", "fr", "es"]) {
   const href = productEmailDraft(productName, canonical, locale);
   const parameters = new URLSearchParams(href.split("?")[1]);
   assert(parameters.get("subject").includes(productName));
@@ -24,7 +24,7 @@ for (const locale of ["en", "ar", "ru"]) {
   assert.equal(emailParameters.get('body'), whatsappParameters.get('text'));
   assert(emailParameters.get('body').includes(productName));
   assert(emailParameters.get('body').includes(canonical));
-  const optional = { en: "when available", ar: "عند توفرها", ru: "если известны" };
+  const optional = { en: "when available", ar: "عند توفرها", ru: "если известны", fr: "si connus", es: "si se conocen" };
   assert(emailParameters.get('body').includes(optional[locale]));
 }
 
@@ -39,6 +39,8 @@ function element(tag) {
 }
 
 const validationMessages = {
+  fr: ["Veuillez saisir votre nom ou celui de votre entreprise.", "Veuillez sélectionner un produit ou une famille de produits."],
+  es: ["Indique su nombre o el de su empresa.", "Seleccione un producto o una familia de productos."],
   en: ["Please enter your name or company name.", "Please select a product or product family."],
   ar: ["يرجى إدخال اسمك أو اسم الشركة.", "يرجى اختيار منتج أو فئة منتجات."],
   zh: ["请输入您的姓名或公司名称。", "请选择产品或产品类别。"],
@@ -47,7 +49,7 @@ const validationMessages = {
 for (const [locale, messages] of Object.entries(validationMessages)) {
   const form = element("form");
   form.values = { name: "Client & شركة + 客户", product: "sprinkler", destination: "", quantity: "500 + 25", details: "DN 15\n68°C & chrome + OEM" };
-  const names = { en: "Fire Sprinklers", ar: "رشاشات الحريق", zh: "消防喷头", ru: "Спринклеры" };
+  const names = { en: "Fire Sprinklers", ar: "رشاشات الحريق", zh: "消防喷头", ru: "Спринклеры", fr: "Sprinkleurs", es: "Rociadores" };
   const product = { tagName: "SELECT", selectedOptions: [{ textContent: names[locale] }] };
   const note = element("p");
   form.querySelector = selector => selector === "[data-inquiry-note]" ? note : product;
@@ -57,7 +59,7 @@ for (const [locale, messages] of Object.entries(validationMessages)) {
     setCustomValidity(message) { this.validationMessage = message; }
   }));
   form.querySelectorAll = selector => selector === "[required]" ? required : [];
-  const document = { documentElement: { dataset: {}, lang: locale }, body: { dataset: { siteLanguage: locale, siteRouteId: "home" } },
+  const document = { ...element("document"), documentElement: { dataset: {}, lang: locale }, body: { dataset: { siteLanguage: locale, siteRouteId: "home" } },
     querySelector: () => ({ href: canonical }), querySelectorAll: selector => selector === "[data-inquiry-form]" ? [form] : [], createElement: element };
   const location = { href: canonical, pathname: "/" };
   const opens = [];
@@ -146,6 +148,7 @@ function testRussianPrefill(routeId, title, model, query = russianInquiryQuery(r
   const location = { href: contact.href, pathname: contact.pathname, search: contact.search };
   const opens = [];
   const document = {
+    ...element("document"),
     documentElement: { dataset: {}, lang: "ru" }, body: { dataset: { siteLanguage: "ru", siteRouteId: "contact" } },
     querySelector: () => ({ href: ruContact }), querySelectorAll: () => [form], createElement: element
   };
@@ -182,4 +185,75 @@ function testRussianPrefill(routeId, title, model, query = russianInquiryQuery(r
 }
 for (const [routeId, title, model] of products) testRussianPrefill(routeId, title, model);
 testRussianPrefill(...products[0], russianInquiryQuery("unknown-product", products[0][2]));
-console.log("Inquiry tests passed: localized validation, product-specific draft fields, Russian model selection, email and WhatsApp recipients, and manual-copy fallback. No messages sent.");
+
+// Exercise the same explicit language-change handoff on home and contact forms.
+const entries = new Map();
+const sessionStorage = {
+  setItem(key, value) { entries.set(key, value); },
+  getItem(key) { return entries.get(key); },
+  removeItem(key) { entries.delete(key); }
+};
+function visit(locale, url, route = "contact") {
+  const fields = Object.fromEntries(["name", "destination", "quantity", "model", "details"].map(name => [name, { value: "" }]));
+  const product = fields.product = element("select");
+  product.value = "";
+  product.options = [
+    { value: "", dataset: {} }, { value: "Fire Hose Reels", dataset: {} },
+    { value: products[2][0], textContent: "GOST", dataset: { productUrl: "products/gost/" } }
+  ];
+  Object.defineProperty(product, "selectedOptions", { get: () => product.options.filter(option => option.value === product.value) });
+  const form = element("form");
+  if (route === "contact") form.attributes["data-product-prefill"] = "";
+  else delete fields.model;
+  form.elements = { namedItem: name => fields[name] };
+  form.querySelector = selector => selector === '[name="product"]' ? product : null;
+  form.querySelectorAll = () => [];
+  const document = { ...element("document"), documentElement: { dataset: {} }, body: { dataset: { siteLanguage: locale, siteRouteId: route } },
+    querySelector: () => ({ href: url.origin + url.pathname }), querySelectorAll: () => [form], createElement: element };
+  const FakeFormData = class { get(key) { return fields[key]?.value; } };
+  vm.runInNewContext(helper, { URL, URLSearchParams, document, location: url, sessionStorage, FormData: FakeFormData });
+  return { fields, preview: form.children[0].children[1],
+    edit(name, text) { fields[name].value = text; form.listeners.input(); },
+    switchTo(language) {
+      const target = new URL(url);
+      target.pathname = "/" + language + (route === "home" ? "/" : "/contact.html");
+      document.listeners["site-language-target"]({ detail: target });
+      const link = { href: target.href, dataset: { siteLanguageChoice: language } };
+      document.listeners.click({ target: { closest: () => link } });
+      return target;
+    }
+  };
+}
+const english = visit("en", new URL("https://chuanweifire.com/contact.html?product=product%3Agost-fire-hose-coupling&model=RHC-010&request=datasheet"));
+assert.match(english.fields.details.value, /technical data sheet/);
+english.edit("name", "PrivateCo");
+english.edit("destination", "PrivateCity");
+english.edit("quantity", "840");
+english.edit("model", "PrivateRef");
+assert.equal(entries.size, 0);
+const frenchUrl = english.switchTo("fr");
+assert(!/Private|840|RHC-010/.test(frenchUrl.href));
+assert.equal(frenchUrl.hash, "#inquiry");
+const french = visit("fr", frenchUrl);
+assert.equal(entries.size, 0);
+for (const text of ["fiche technique", "PrivateCo", "PrivateCity", "840", "PrivateRef", "GOST"]) assert(french.preview.value.includes(text));
+french.edit("details", "Private details");
+const spanish = visit("es", french.switchTo("es"));
+assert.match(spanish.preview.value, /Requisitos: Private details/);
+const next = spanish.switchTo("ar");
+next.searchParams.set("model", "RHC-011");
+const arabic = visit("ar", next);
+assert.match(arabic.preview.value, /RHC-011/);
+assert(!arabic.preview.value.includes("Private"));
+assert.equal(entries.size, 0);
+const home = visit("en", new URL("https://chuanweifire.com/"), "home");
+home.edit("product", "Fire Hose Reels");
+home.edit("details", "Private details");
+const homeUrl = home.switchTo("ar");
+assert.equal(homeUrl.hash, "#contact");
+assert(!homeUrl.href.includes("Private"));
+const homeArabic = visit("ar", homeUrl, "home");
+assert.equal(homeArabic.fields.product.value, "Fire Hose Reels");
+assert(homeArabic.preview.value.includes("Private details"));
+assert.equal(entries.size, 0);
+console.log("Inquiry tests passed: localized fields, form handoff and isolation, product prefill, email, WhatsApp and manual-copy drafts. No messages sent.");

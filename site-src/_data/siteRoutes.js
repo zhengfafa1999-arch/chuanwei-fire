@@ -7,7 +7,7 @@ import { largeKEsfrSeries } from '../lib/large-k-esfr-series.js';
 export const SITE_ORIGIN = "https://chuanweifire.com";
 // These locales are rendered by the original bilingual data templates.
 export const SUPPORTED_LOCALES = ["en", "ar"];
-const MIRRORED_LOCALES = ["ru", "id", "th", "vi", "ms", "tr"];
+export const MIRRORED_LOCALES = ["ru", "id", "th", "vi", "ms", "tr", "es", "fr"];
 export const FULL_SITE_LOCALES = [...SUPPORTED_LOCALES, ...MIRRORED_LOCALES];
 
 const published = (outputPath) => ({ outputPath, status: "published" });
@@ -196,24 +196,14 @@ export function createHomeRoute(locale) {
       en: canonicalForTarget(SITE_ROUTES.home.locales.en),
       "zh-CN": canonicalForTarget(SITE_ROUTES.home.locales.zh),
       ar: canonicalForTarget(SITE_ROUTES.home.locales.ar),
-      ru: canonicalForTarget(SITE_ROUTES.home.locales.ru),
-      id: canonicalForTarget(SITE_ROUTES.home.locales.id),
-      th: canonicalForTarget(SITE_ROUTES.home.locales.th),
-      vi: canonicalForTarget(SITE_ROUTES.home.locales.vi),
-      ms: canonicalForTarget(SITE_ROUTES.home.locales.ms),
-      tr: canonicalForTarget(SITE_ROUTES.home.locales.tr),
+      ...Object.fromEntries(MIRRORED_LOCALES.map(code => [code, canonicalForTarget(SITE_ROUTES.home.locales[code])])),
       "x-default": canonicalForTarget(SITE_ROUTES.home.locales.en)
     },
     languageLinks: {
       en: resolveSiteRoute("home", "en", outputPath, { rootBased }).href,
       zh: hrefBetween(outputPath, SITE_ROUTES.home.locales.zh, rootBased),
       ar: resolveSiteRoute("home", "ar", outputPath, { rootBased }).href,
-      ru: resolveSiteRoute("home", "ru", outputPath, { rootBased }).href,
-      id: resolveSiteRoute("home", "id", outputPath, { rootBased }).href,
-      th: resolveSiteRoute("home", "th", outputPath, { rootBased }).href,
-      vi: resolveSiteRoute("home", "vi", outputPath, { rootBased }).href,
-      ms: resolveSiteRoute("home", "ms", outputPath, { rootBased }).href,
-      tr: resolveSiteRoute("home", "tr", outputPath, { rootBased }).href
+      ...Object.fromEntries(MIRRORED_LOCALES.map(code => [code, resolveSiteRoute("home", code, outputPath, { rootBased }).href]))
     },
     familyHrefs: Object.fromEntries(familyIds.map((familyId) => [familyId, resolveSiteRoute(`category:${familyId}`, destinationLocale, outputPath, { rootBased }).href])),
     coreHrefs: Object.fromEntries(["about", "downloads", "contact"].map((routeId) => [routeId, resolveSiteRoute(routeId, destinationLocale, outputPath, { rootBased }).href]))
@@ -266,12 +256,7 @@ export function createListingPageRoute(routeId, locale) {
     languageLinks: {
       en: resolveSiteRoute(routeId, "en", outputPath).href,
       ar: resolveSiteRoute(routeId, "ar", outputPath).href,
-      ru: resolveSiteRoute(routeId, "ru", outputPath).href,
-      id: resolveSiteRoute(routeId, "id", outputPath).href,
-      th: resolveSiteRoute(routeId, "th", outputPath).href,
-      vi: resolveSiteRoute(routeId, "vi", outputPath).href,
-      ms: resolveSiteRoute(routeId, "ms", outputPath).href,
-      tr: resolveSiteRoute(routeId, "tr", outputPath).href
+      ...Object.fromEntries(MIRRORED_LOCALES.map(code => [code, resolveSiteRoute(routeId, code, outputPath).href]))
     }
   };
 }

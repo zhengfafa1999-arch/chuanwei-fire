@@ -44,10 +44,13 @@
     pageUrl.searchParams.delete('lang');
     try { history.replaceState(history.state, '', pageUrl); } catch {}
   } else if (currentLanguage === 'en') {
-    // The unprefixed URL doubles as the original public address for every product.
+    // The bare domain is the return entry for all languages. Keep existing
+    // deep-link preferences without overriding explicit English-only routes.
     const preference = selectedLanguage();
-    if (['id', 'th', 'vi', 'ms', 'tr'].includes(preference) && choices.has(preference)) {
-      location.replace(counterpart(choices.get(preference).href));
+    const preferredLink = choices.get(preference);
+    const restorePreference = pageUrl.pathname === '/' || ['id', 'th', 'vi', 'ms', 'tr', 'es', 'fr'].includes(preference);
+    if (restorePreference && preference !== currentLanguage && preferredLink && preferredLink.dataset.languageStatus !== 'fallback') {
+      location.replace(counterpart(preferredLink.href));
       return;
     }
   }
@@ -56,6 +59,7 @@
     const routeHref = link.href;
     function updateDestination() {
       const target = counterpart(routeHref);
+      document.dispatchEvent(new CustomEvent('site-language-target', { detail: target }));
       // Carry an explicit choice even when opening the link in a new tab or from a file.
       target.searchParams.set('lang', language);
       link.href = target.href;
@@ -68,11 +72,37 @@
     });
   }
 
+  const languages = document.querySelector('.global-languages');
+  if (languages) {
+    const summary = languages.querySelector('summary');
+    const closeButton = languages.querySelector('.global-language-heading button');
+    function closeLanguages() {
+      languages.open = false;
+      summary.focus({ preventScroll: true });
+    }
+    closeButton.hidden = false;
+    closeButton.addEventListener('click', closeLanguages);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && languages.open) {
+        event.preventDefault();
+        closeLanguages();
+      }
+    });
+    function dismissOutside(event) {
+      if (languages.open && !languages.contains(event.target)) languages.open = false;
+    }
+    document.addEventListener('click', dismissOutside);
+    document.addEventListener('focusin', dismissOutside);
+    window.addEventListener('pageshow', () => { languages.open = false; });
+  }
+
   // Keep the hint outside the scrolling area so it stays visible at either edge.
   const tableWraps = [...document.querySelectorAll('.pdp-table-wrap, .av-table-wrap')];
   if (tableWraps.length) {
     const mobileTables = window.matchMedia('(max-width: 780px)');
     const hintsByLanguage = {
+      es: '↔ Desliza la tabla para ver todas las especificaciones',
+      fr: '↔ Faites défiler le tableau horizontalement pour voir toutes les caractéristiques',
       tr: '↔ Tüm teknik özellikleri görmek için tabloyu yana kaydırın',
       ms: '↔ Leret jadual ke sisi untuk melihat semua spesifikasi',
       vi: '↔ Vuốt bảng sang ngang để xem đầy đủ thông số',
@@ -117,6 +147,7 @@
       configurationTarget.scrollIntoView({ block: 'start', behavior: 'instant' });
       return;
     }
+    if (document.querySelector('[data-gallery][data-selected-alarm-model]') && new URLSearchParams(location.search).has('alarm-model')) return;
     const originalView = new URLSearchParams(location.search).get('view');
     const aliases = JSON.parse(document.querySelector('[data-product-photo-bindings]')?.textContent || '{}');
     const selected = aliases[originalView] || originalView;

@@ -2,6 +2,8 @@
   const finder = document.querySelector('[data-product-finder]');
   if (!finder) return;
   const labels = {
+    fr: { reference: 'Photo de référence : ', page: 'Page {page} sur {pages}', count: '{count} produits' },
+    es: { reference: 'Foto de referencia: ', page: 'Página {page} de {pages}', count: '{count} productos' },
     tr: { reference: 'Referans fotoğrafı: ', page: 'Sayfa {page} / {pages}', count: '{count} ürün' },
     ms: { reference: 'Foto rujukan: ', page: 'Halaman {page} daripada {pages}', count: '{count} produk' },
     vi: { reference: 'Ảnh tham khảo: ', page: 'Trang {page} trên {pages}', count: '{count} sản phẩm' },
@@ -26,6 +28,13 @@
     .replace(/[۰-۹]/g, digit => '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))
     .replace(/[๐-๙]/g, digit => '๐๑๒๓๔๕๖๗๘๙'.indexOf(digit))
     .toLowerCase().replace(/ı/g, 'i').replace(/đ/g, 'd')
+    .replace(/\b(\d{2,3})\s*°?\s*c\b/g, '$1°c')
+    .replace(/\b(?:pendant|colgantes?)\b/g, 'pendent')
+    .replace(/\b(?:rociador(?:es)?|sprinkleurs?)\b/g, 'sprinkler')
+    .replace(/\b(?:hidrant(?:es?)?|hydrants?|poteau[x]?\s+d['’]incendie)\b/g, 'hydrant')
+    .replace(/\bcw[-\s]?([a-z]{2})[-\s]?([a-z]{2})[-\s]?(\d+[a-z]*)\b/g, 'cw $1 $2$3')
+    .replace(/\bzsfz[-\s]*(?=\d)/g, 'zsfz')
+    .replace(/\bzsfz(\d+)\s*(?:\(\s*g\s*\)|g\b)/g, 'zsfz$1(g)')
     .replace(/\b([a-z][a-z0-9]*)[-–—](?=\d)/g, '$1').replace(/[-–—]/g, ' ')
     .replace(/\bdn\s+(?=\d)/g, 'dn');
   // SEARCH MATCHER START
@@ -38,14 +47,22 @@
         // match UHS-020. Keep prefix searches and ordinary name searches.
         if (/^[a-z]+\d/.test(token)) {
           const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          // DN15 and DN150 are distinct nominal sizes. Other model
-          // identifiers still support prefix searches as users type.
-          const sizeEnd = /^dn\d+$/.test(token) ? '(?![0-9])' : '';
+          // DN15 must not match DN150. ZSFZ100 and ZSFZ100(G) are
+          // distinct factory references for different connections.
+          const sizeEnd = /^dn\d+$/.test(token) ? '(?![0-9])'
+            : /^zsfz\d+(?:\(g\))?$/.test(token) ? '(?![a-z0-9(])' : '';
           return new RegExp(`(?:^|[^a-z0-9])${escaped}${sizeEnd}`).test(normalized);
         }
         return normalized.includes(token);
       });
     };
+    // Alarm cards group several sizes under one photo. A model or size
+    // query must match a single row before considering the group text.
+    if (item.relatedConfigurations?.some(model => model.alarmReference)
+        && tokens.some(token => /^(?:dn\d+|zsfz\d+(?:\(g\))?)$/.test(token))) {
+      const related = item.relatedConfigurations.find(model => model.alarmReference && contains(model.searchText));
+      return related ? { item, related } : null;
+    }
     if (contains(item.searchText)) return { item, related: null };
     // Supplemental models share a detail page, but may have a different
     // function or outlet from the pictured configuration's verified filter.
@@ -64,7 +81,10 @@
     searchText: card.dataset.search,
     relatedConfigurations: [...card.querySelectorAll('[data-related-model]')].map(link => ({
       name: link.dataset.modelName, href: link.getAttribute('href'), image: link.dataset.modelImage, imageCaption:link.dataset.modelImageCaption,
-      searchText: link.dataset.relatedSearch
+      alarmReference: link.dataset.alarmReference,
+      searchText: link.dataset.alarmReference
+        ? link.dataset.relatedSearch + ' ' + card.querySelector('h3 a').textContent.replace(/\bdn\s*\d+/gi, '')
+        : link.dataset.relatedSearch
     }))
   })));
   const loadImage = (img, priority = 'auto') => {
@@ -103,7 +123,7 @@
       }
       const card = item.card.cloneNode(true);
       card.hidden = false;
-      if (activeType) card.querySelector('.product-card__models')?.remove();
+      if (activeType || related?.alarmReference) card.querySelector('.product-card__models')?.remove();
       if (related) {
         const title = card.querySelector('h3 a');
         const image = card.querySelector('img.finder-js-image');

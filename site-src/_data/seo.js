@@ -1,7 +1,7 @@
 import { SITE_ROUTES, resolveSiteRoute } from "./siteRoutes.js";
 
-const HREFLANG_BY_LOCALE = Object.freeze({ en: "en", zh: "zh-CN", ar: "ar", ru: "ru", id: "id", th: "th", vi: "vi", ms: "ms", tr: "tr" });
-const OPEN_GRAPH_LOCALE_BY_LOCALE = Object.freeze({ en: "en_US", zh: "zh_CN", ar: "ar_AR", ru: "ru_RU", id: "id_ID", th: "th_TH", vi: "vi_VN", ms: "ms_MY", tr: "tr_TR" });
+const HREFLANG_BY_LOCALE = Object.freeze({ en: "en", zh: "zh-CN", ar: "ar", ru: "ru", id: "id", th: "th", vi: "vi", ms: "ms", tr: "tr", es: "es", fr: "fr" });
+const OPEN_GRAPH_LOCALE_BY_LOCALE = Object.freeze({ en: "en_US", zh: "zh_CN", ar: "ar_AR", ru: "ru_RU", id: "id_ID", th: "th_TH", vi: "vi_VN", ms: "ms_MY", tr: "tr_TR", es: "es_ES", fr: "fr_FR" });
 
 function requireText(value, field, routeId, locale) {
   const normalized = String(value ?? "").trim();

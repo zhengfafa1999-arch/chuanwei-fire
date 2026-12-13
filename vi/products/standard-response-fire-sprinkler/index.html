@@ -11,8 +11,31 @@
   <link rel="stylesheet" href="../../../css/sprinkler-product.css">
   <link rel="stylesheet" href="../../../css/sprinkler-product-gallery.css">
   <link rel="stylesheet" href="../../../css/documented-product.css">
-  <link rel="stylesheet" href="../../../css/site-navigation.css?v=a4d949b64441">
-  <link rel="stylesheet" href="../../../css/k80-quote.css">
+  <link rel="stylesheet" href="../../../css/site-navigation.css?v=6bc791f2a091">
+  <style data-quote-style="k80-quote">
+.k80-quote {
+  min-width: 0;
+  margin: 20px 0;
+  padding: 12px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+}
+.k80-quote legend { padding-inline: 4px; font-weight: 700; }
+.k80-quote__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+  gap: 12px;
+}
+.k80-quote label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
+.k80-quote select {
+  width: 100%; min-height: 42px; padding: 6px 8px;
+  border: 1px solid #8d9aaa; border-radius: 4px;
+  background: #fff; color: inherit; font: inherit;
+}
+.k80-quote p { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+</style>
 <link rel="stylesheet" href="../../../css/product-supplement.css">
 <!-- SEO:BEGIN -->
 <title>Đầu phun sprinkler phản ứng tiêu chuẩn | K5.6 · 68°C | CHUANWEI FIRE</title>
@@ -27,6 +50,8 @@
 <link rel="alternate" hreflang="vi" href="https://chuanweifire.com/vi/products/standard-response-fire-sprinkler/">
 <link rel="alternate" hreflang="ms" href="https://chuanweifire.com/ms/products/standard-response-fire-sprinkler/">
 <link rel="alternate" hreflang="tr" href="https://chuanweifire.com/tr/products/standard-response-fire-sprinkler/">
+<link rel="alternate" hreflang="es" href="https://chuanweifire.com/es/products/standard-response-fire-sprinkler/">
+<link rel="alternate" hreflang="fr" href="https://chuanweifire.com/fr/products/standard-response-fire-sprinkler/">
 <link rel="alternate" hreflang="x-default" href="https://chuanweifire.com/products/%E6%B6%88%E9%98%B2%E5%96%B7%E5%A4%B4/standard-response-fire-sprinkler.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CHUANWEI FIRE">
@@ -43,6 +68,8 @@
 <meta property="og:locale:alternate" content="th_TH">
 <meta property="og:locale:alternate" content="ms_MY">
 <meta property="og:locale:alternate" content="tr_TR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Đầu phun sprinkler phản ứng tiêu chuẩn | K5.6 · 68°C | CHUANWEI FIRE">
 <meta name="twitter:description" content="Đầu phun sprinkler phản ứng tiêu chuẩn DN15 K5.6 (K80 hệ mét), ren BSPT hoặc NPT, có bảy mức nhiệt độ. Có kiểu hướng lên, hướng xuống và gắn tường nằm ngang.">
@@ -122,16 +149,28 @@
 <a href="../../downloads.html" data-site-nav-item="downloads">Danh mục và tài liệu</a>
 <a href="../../contact.html" data-site-nav-item="contact">Liên hệ</a>
     </nav>
-    <div class="global-languages" aria-label="Chọn ngôn ngữ">
-      <a href="../../../products/消防喷头/standard-response-fire-sprinkler.html" lang="en" dir="ltr" data-site-language-choice="en" data-language-status="published" title="English">EN</a>
-      <a href="../../../ar/products/standard-response-fire-sprinkler/index.html" lang="ar" dir="rtl" data-site-language-choice="ar" data-language-status="published" title="العربية">العربية</a>
-      <a href="../../../ru/products/standard-response-fire-sprinkler/index.html" lang="ru" dir="ltr" data-site-language-choice="ru" data-language-status="published" title="Русский">Русский</a>
-      <a href="../../../id/products/standard-response-fire-sprinkler/index.html" lang="id" dir="ltr" data-site-language-choice="id" data-language-status="published" title="Bahasa Indonesia">ID</a>
-      <a href="../../../th/products/standard-response-fire-sprinkler/index.html" lang="th" dir="ltr" data-site-language-choice="th" data-language-status="published" title="ภาษาไทย">ไทย</a>
-      <a href="index.html" lang="vi" dir="ltr" data-site-language-choice="vi" data-language-status="published" title="Tiếng Việt" aria-current="true">VI</a>
-      <a href="../../../ms/products/standard-response-fire-sprinkler/index.html" lang="ms" dir="ltr" data-site-language-choice="ms" data-language-status="published" title="Bahasa Melayu">MS</a>
-      <a href="../../../tr/products/standard-response-fire-sprinkler/index.html" lang="tr" dir="ltr" data-site-language-choice="tr" data-language-status="published" title="Türkçe">TR</a>
-    </div>
+    <details class="global-languages">
+      <summary aria-label="Chọn ngôn ngữ · Tiếng Việt (VI)">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/></svg>
+        <span class="global-language-name">Tiếng Việt</span>
+        <span class="global-language-code" dir="ltr">VI</span>
+      </summary>
+      <div class="global-language-panel">
+        <div class="global-language-heading"><strong>Chọn ngôn ngữ</strong><button type="button" hidden aria-label="Đóng trình đơn ngôn ngữ">×</button></div>
+        <div class="global-language-options">
+          <a href="../../../products/消防喷头/standard-response-fire-sprinkler.html" lang="en" data-site-language-choice="en" data-language-status="published" title="English"><bdi dir="ltr">English</bdi></a>
+          <a href="../../../ar/products/standard-response-fire-sprinkler/index.html" lang="ar" data-site-language-choice="ar" data-language-status="published" title="العربية"><bdi dir="rtl">العربية</bdi></a>
+          <a href="../../../ru/products/standard-response-fire-sprinkler/index.html" lang="ru" data-site-language-choice="ru" data-language-status="published" title="Русский"><bdi dir="ltr">Русский</bdi></a>
+          <a href="../../../id/products/standard-response-fire-sprinkler/index.html" lang="id" data-site-language-choice="id" data-language-status="published" title="Bahasa Indonesia"><bdi dir="ltr">Bahasa Indonesia</bdi></a>
+          <a href="../../../th/products/standard-response-fire-sprinkler/index.html" lang="th" data-site-language-choice="th" data-language-status="published" title="ภาษาไทย"><bdi dir="ltr">ภาษาไทย</bdi></a>
+          <a href="index.html" lang="vi" data-site-language-choice="vi" data-language-status="published" title="Tiếng Việt" aria-current="true"><bdi dir="ltr">Tiếng Việt</bdi></a>
+          <a href="../../../ms/products/standard-response-fire-sprinkler/index.html" lang="ms" data-site-language-choice="ms" data-language-status="published" title="Bahasa Melayu"><bdi dir="ltr">Bahasa Melayu</bdi></a>
+          <a href="../../../tr/products/standard-response-fire-sprinkler/index.html" lang="tr" data-site-language-choice="tr" data-language-status="published" title="Türkçe"><bdi dir="ltr">Türkçe</bdi></a>
+          <a href="../../../es/products/standard-response-fire-sprinkler/index.html" lang="es" data-site-language-choice="es" data-language-status="published" title="Español"><bdi dir="ltr">Español</bdi></a>
+          <a href="../../../fr/products/standard-response-fire-sprinkler/index.html" lang="fr" data-site-language-choice="fr" data-language-status="published" title="Français"><bdi dir="ltr">Français</bdi></a>
+        </div>
+      </div>
+    </details>
     <a class="global-header__quote" href="#inquiry">Yêu cầu báo giá</a>
   </div>
 </header>
@@ -195,7 +234,104 @@
           </div>
           <p>Chọn nhiệt độ trong các tùy chọn được liệt kê cho từng cụm trong ảnh. Vui lòng liên hệ nếu cần cấu hình hoặc kiểu ren khác.</p>
         </fieldset>
-        <script defer src="../../../assets/js/k80-quote.js"></script>
+        <script data-quote-script="k80-quote">
+document.addEventListener("DOMContentLoaded", () => {
+(() => {
+  const picker = document.querySelector("#k80-quote");
+  if (!picker) return;
+  const orientation = picker.querySelector('[name="orientation"]');
+  const temperature = picker.querySelector('[name="temperature"]');
+  const thread = picker.querySelector('[name="thread"]');
+  const fields = [orientation, temperature, thread];
+  const rows = [...orientation.options].filter(option => option.value).map(option => ({
+    option,
+    samples: JSON.parse(option.dataset.samples)
+  }));
+  const page = document.querySelector('link[rel="canonical"]').href;
+  const whatsappLinks = document.querySelectorAll('main a[href^="https://wa.me/"], .social-float__item--whatsapp');
+  const emailLinks = document.querySelectorAll('main a[href^="mailto:"]');
+  const preview = document.querySelector("main .inquiry-fallback textarea");
+
+  function refreshTemperatures() {
+    const row = rows.find(item => item.option.selected);
+    temperature.disabled = !row;
+    for (const option of temperature.options) {
+      if (!option.value) continue;
+      option.hidden = option.disabled = !row || !Object.hasOwn(row.samples, option.value);
+    }
+    if (temperature.selectedOptions[0]?.disabled) temperature.value = "";
+  }
+
+  // A photo link identifies the photographed orientation and temperature only.
+  // Looking through the gallery afterwards must not change a buyer's selection.
+  const params = new URLSearchParams(location.search);
+  const view = params.get("view");
+  const aliases = JSON.parse(document.querySelector("[data-product-photo-bindings]")?.textContent || "{}");
+  const photo = document.getElementById(location.hash.slice(1))?.querySelector("[data-lightbox]");
+  const source = photo?.dataset.lightbox || (Object.hasOwn(aliases, view) ? aliases[view] : view) || "";
+  const photoKey = source.match(/-(dsc_\d+)-(640|1600)\.webp(?:[?#]|$)/i)?.[1].toLowerCase();
+  for (const row of rows) {
+    const sample = Object.entries(row.samples).find(([, image]) => image === photoKey);
+    if (sample) {
+      orientation.value = row.option.value;
+      temperature.value = sample[0];
+      break;
+    }
+  }
+
+  // Explicit choices, including cleared fields, take precedence over a linked photo.
+  for (const field of fields) {
+    const value = params.get("k80-" + field.name);
+    if (value !== null) {
+      field.value = value;
+      if (field.selectedIndex === -1) field.value = "";
+    }
+  }
+  document.addEventListener("site-language-target", event => {
+    const target = event.detail.searchParams;
+    for (const field of fields) {
+      const key = "k80-" + field.name;
+      if (field.value || photoKey) target.set(key, field.value);
+      else target.delete(key);
+    }
+  });
+
+  function updateDraft() {
+    const lines = [picker.dataset.title + " · K80 / DN15"];
+    for (const select of fields) {
+      const label = select.labels[0].querySelector("span").textContent;
+      const value = select.value ? select.selectedOptions[0].textContent.trim() : "";
+      lines.push(label + ": " + value);
+    }
+    if (orientation.value && temperature.value === "68" && thread.value === "BSPT") {
+      lines.push(picker.dataset.reference + ": " + orientation.selectedOptions[0].dataset.reference);
+    }
+    lines.push(picker.dataset.detail + ":", picker.dataset.quantity + ":", picker.dataset.destination + ":",
+      picker.dataset.location + ": " + page);
+    const body = lines.join("\n");
+    for (const link of whatsappLinks) {
+      const url = new URL(link.href);
+      url.searchParams.set("text", body);
+      link.href = url.href;
+    }
+    for (const link of emailLinks) {
+      const url = new URL(link.href);
+      link.href = "mailto:" + url.pathname + "?subject=" + encodeURIComponent(url.searchParams.get("subject") || picker.dataset.title)
+        + "&body=" + encodeURIComponent(body);
+    }
+    if (preview) preview.value = body;
+  }
+  function refresh() {
+    refreshTemperatures();
+    updateDraft();
+  }
+  picker.addEventListener("change", refresh);
+  window.addEventListener("pageshow", refresh);
+  refresh();
+  picker.hidden = false;
+})();
+}, {once:true});
+</script>
         <div class="pdp-actions">
           <a class="pdp-btn" href="https://wa.me/8617326528368?text=%C4%90%E1%BA%A7u%20phun%20sprinkler%20ph%E1%BA%A3n%20%E1%BB%A9ng%20ti%C3%AAu%20chu%E1%BA%A9n%20%C2%B7%20K80%20%2F%20DN15%0AH%C6%B0%E1%BB%9Bng%20l%E1%BA%AFp%3A%0ANhi%E1%BB%87t%20%C4%91%E1%BB%99%3A%0AD%E1%BA%A1ng%20ren%3A%0AY%C3%AAu%20c%E1%BA%A7u%20v%E1%BB%81%20khung%20ho%E1%BA%B7c%20l%E1%BB%9Bp%20ho%C3%A0n%20thi%E1%BB%87n%3A%0AS%E1%BB%91%20l%C6%B0%E1%BB%A3ng%3A%0AN%C6%A1i%20giao%20h%C3%A0ng%3A%0ATrang%20s%E1%BA%A3n%20ph%E1%BA%A9m%3A%20https%3A%2F%2Fchuanweifire.com%2Fvi%2Fproducts%2Fstandard-response-fire-sprinkler%2F" target="_blank" rel="noopener">Liên hệ qua WhatsApp</a>
           <a class="pdp-btn pdp-btn--ghost" href="#models">Các mẫu hiện có</a>
@@ -395,7 +531,8 @@
 <div class="pdp-modal" id="productModal" role="dialog" aria-modal="true" aria-label="Xem trước ảnh sản phẩm"><button type="button" aria-label="Đóng phần xem trước">×</button><img src="../../../products/消防喷头/standard-response-sprinkler/standard-response-three-styles.jpg" alt="Ảnh phóng to đầu phun phản ứng tiêu chuẩn"></div>
 
   <script src="../../../assets/js/preserved-product-gallery.js?v=20261009-2"></script>
-  <script src="../../../assets/js/inquiry.js?v=340575e59091"></script>
-  <script src="../../../assets/js/site-navigation.js?v=0e59b2e2ece3"></script>
+  <script src="../../../assets/js/inquiry.js?v=92615955c2ca"></script>
+  <script src="../../../assets/js/site-navigation.js?v=69e23ed6524b"></script>
+  <script src="../../../assets/js/inquiry-list.js?v=483f6523d61a" data-quote-labels="[[&quot;en&quot;,&quot;Standard Response Fire Sprinklers&quot;,[[&quot;upright&quot;,&quot;Upright sprinkler&quot;],[&quot;pendent&quot;,&quot;Pendent sprinkler&quot;],[&quot;horizontalSidewall&quot;,&quot;Horizontal sidewall sprinkler&quot;]]],[&quot;ar&quot;,&quot;رشاشات الحريق ذات الاستجابة القياسية&quot;,[[&quot;upright&quot;,&quot;رشاش قائم&quot;],[&quot;pendent&quot;,&quot;رشاش معلق&quot;],[&quot;horizontalSidewall&quot;,&quot;رشاش جانبي أفقي&quot;]]],[&quot;ru&quot;,&quot;Спринклерные оросители стандартного реагирования&quot;,[[&quot;upright&quot;,&quot;Прямой спринклер&quot;],[&quot;pendent&quot;,&quot;спринклер для зубных щеток&quot;],[&quot;horizontalSidewall&quot;,&quot;Горизонтальный боковой спринклер&quot;]]],[&quot;id&quot;,&quot;Sprinkler kebakaran respons standar&quot;,[[&quot;upright&quot;,&quot;Sprinkler tegak&quot;],[&quot;pendent&quot;,&quot;Sprinkler gantung&quot;],[&quot;horizontalSidewall&quot;,&quot;Sprinkler dinding horizontal&quot;]]],[&quot;th&quot;,&quot;หัวกระจายน้ำดับเพลิงชนิดตอบสนองมาตรฐาน&quot;,[[&quot;upright&quot;,&quot;หัวสปริงเกลอร์แบบตั้ง&quot;],[&quot;pendent&quot;,&quot;หัวสปริงเกลอร์แบบห้อย&quot;],[&quot;horizontalSidewall&quot;,&quot;หัวกระจายน้ำแบบติดผนังแนวนอน&quot;]]],[&quot;vi&quot;,&quot;Đầu phun sprinkler phản ứng tiêu chuẩn&quot;,[[&quot;upright&quot;,&quot;Đầu phun sprinkler hướng lên&quot;],[&quot;pendent&quot;,&quot;Đầu phun sprinkler hướng xuống&quot;],[&quot;horizontalSidewall&quot;,&quot;Đầu phun sprinkler gắn tường ngang&quot;]]],[&quot;ms&quot;,&quot;Kepala perenjis kebakaran tindak balas standard&quot;,[[&quot;upright&quot;,&quot;Kepala perenjis jenis tegak&quot;],[&quot;pendent&quot;,&quot;Kepala perenjis jenis gantung&quot;],[&quot;horizontalSidewall&quot;,&quot;Kepala perenjis dinding sisi mendatar&quot;]]],[&quot;tr&quot;,&quot;Standart tepkili yangın sprinkler başlıkları&quot;,[[&quot;upright&quot;,&quot;Dik tip sprinkler&quot;],[&quot;pendent&quot;,&quot;Sarkık tip sprinkler&quot;],[&quot;horizontalSidewall&quot;,&quot;Yatay duvar tipi sprinkler&quot;]]],[&quot;es&quot;,&quot;Rociadores contra incendios de respuesta estándar&quot;,[[&quot;upright&quot;,&quot;Rociador montante&quot;],[&quot;pendent&quot;,&quot;Rociador colgante&quot;],[&quot;horizontalSidewall&quot;,&quot;Rociador de pared horizontal&quot;]]],[&quot;fr&quot;,&quot;Sprinkleurs à réponse standard&quot;,[[&quot;upright&quot;,&quot;Sprinkleur debout&quot;],[&quot;pendent&quot;,&quot;Sprinkleur pendant&quot;],[&quot;horizontalSidewall&quot;,&quot;Sprinkleur mural horizontal&quot;]]]]"></script>
 </body>
 </html>

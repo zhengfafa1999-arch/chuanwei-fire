@@ -8,9 +8,20 @@ const { chromium } = require("playwright");
 const root = path.resolve(__dirname, "..");
 const origin = "https://chuanweifire.com";
 const locale = process.argv[2] || "ru";
-assert(["ru", "id", "th", "vi", "ms", "tr"].includes(locale), "Expected locale ru, id, th, vi, ms or tr");
-const languageLink = `[data-site-language-choice="${locale}"]`;
+assert(["ru", "id", "th", "vi", "ms", "tr", "es", "fr"].includes(locale), "Expected locale ru, id, th, vi, ms, tr, es or fr");
+
+async function switchLanguage(page, language) {
+  const menu = page.locator("details.global-languages");
+  const choice = menu.locator(`[data-site-language-choice="${language}"]`);
+  if (!await choice.isVisible()) await menu.locator("summary").click();
+  await choice.click();
+}
+
 const copy = {
+  es: { customer: "Ensayo & Compañía", pageTwo: /Página 2 de \d+/, search: "hidrante", quantity: "Cantidad estimada: 20", grooved: /ranur/i,
+    requiredName: "Indique su nombre o el de su empresa.", requiredProduct: "Seleccione un producto o una familia de productos.", caption: /ilustración|imagen|esquema|dibujo/i },
+  fr: { customer: "Essai & Société", pageTwo: /Page 2 sur \d+/, search: "incendie", quantity: "Quantité estimée: 20", grooved: /rainur/i,
+    requiredName: "Veuillez saisir votre nom ou celui de votre entreprise.", requiredProduct: "Veuillez sélectionner un produit ou une famille de produits.", caption: /illustration|schéma|dessin/i },
   tr: { customer: "Deneme & Şirket", pageTwo: /Sayfa 2 \/ \d+/, search: "hidrant", quantity: "Tahmini miktar: 20", grooved: /yivli/i,
     requiredName: "Lütfen adınızı veya firma adını girin.", requiredProduct: "Lütfen bir ürün veya ürün grubu seçin.", caption: /Ürün detay çizimi/i },
   ms: { customer: "Ujian & Syarikat", pageTwo: /Halaman 2 daripada \d+/, search: "pili bomba", quantity: "Anggaran kuantiti: 20", grooved: /alur/i,
@@ -73,8 +84,20 @@ async function runViewport(browser, width) {
   page.setDefaultTimeout(5000);
   try {
     await page.goto(origin + "/");
-    await page.locator(languageLink).click();
+    await switchLanguage(page, locale);
     await assertLayout(page, "home");
+    const languageMenu = page.locator(".global-languages");
+    const summary = languageMenu.locator("summary");
+    const currentChoice = languageMenu.locator('a[aria-current="true"]');
+    assert(!await currentChoice.isVisible(), "Languages should be collapsed on arrival");
+    const expectedLabel = width <= 980 ? locale.toUpperCase() : await currentChoice.textContent();
+    assert.equal((await summary.innerText()).trim(), expectedLabel);
+    await summary.click();
+    assert(await currentChoice.isVisible());
+    assert.equal(await currentChoice.getAttribute("data-site-language-choice"), locale);
+    await page.keyboard.press("Escape");
+    assert(!await currentChoice.isVisible());
+    assert(await summary.evaluate(node => node === document.activeElement));
     if (copy.requiredName) {
       for (const entry of [`/${locale}/`, `/${locale}/contact.html`]) {
         await page.goto(origin + entry);
@@ -150,7 +173,7 @@ async function runViewport(browser, width) {
       const title = (await page.locator("h1").textContent()).trim();
       const enLink = page.locator('[data-site-language-choice="en"]');
       const alternate = await enLink.getAttribute("href");
-      await enLink.click();
+      await switchLanguage(page, "en");
       assert.equal(await page.locator("html").getAttribute("lang"), "en");
       const anchor = new URL(alternate, origin).hash;
       if (anchor) assert(await page.locator(anchor).count(), "English model anchor missing");
@@ -191,8 +214,8 @@ async function runViewport(browser, width) {
     const pdfs = page.locator('main a[href*=".pdf"]');
     assert(await pdfs.count() > 0, "Detector reference PDF missing");
     assert(new URL(await pdfs.first().getAttribute("href"), page.url()).protocol === "https:");
-    await page.locator('[data-site-language-choice="en"]').click();
-    await page.locator(languageLink).click();
+    await switchLanguage(page, "en");
+    await switchLanguage(page, locale);
     assert.equal(await page.locator("body").getAttribute("data-site-route-id"), "product:heat-detectors");
     await page.goto(origin + `/${locale}/products/wet-alarm-check-valve/`);
     await page.locator('[data-alarm-preview="ZSFZ150(G)"]').click();
@@ -239,7 +262,7 @@ async function checkAllLocalizedPages(browser) {
   try {
     const first = await context.newPage();
     await first.goto(origin);
-    await first.locator(languageLink).click();
+    await switchLanguage(first, locale);
     await first.locator(`html[lang="${locale}"]`).waitFor();
     const pages = [first, await context.newPage(), await context.newPage()];
     const routes = Object.entries(SITE_ROUTES);
@@ -275,7 +298,7 @@ async function checkLanguagePreference(browser, base) {
   try {
     await page.goto(pageUrl(product + '?view=front#gallery'));
     await language('en');
-    await page.locator(languageLink).click();
+    await switchLanguage(page, locale);
     await language(locale);
     assert(page.url().endsWith(`/${locale}/products/indonesian-pattern-hydrant/index.html?view=front#gallery`));
 
@@ -285,9 +308,9 @@ async function checkLanguagePreference(browser, base) {
     assert.equal(await page.locator('[name=model]').inputValue(), 'CW-ID-WB-2');
     assert.equal(new URL(page.url()).hash, '#inquiry');
     if (copy.caption) {
-      await page.locator('[data-site-language-choice="id"]').click();
+      await switchLanguage(page, "id");
       await language('id');
-      await page.locator(languageLink).click();
+      await switchLanguage(page, locale);
       await language(locale);
     }
     await page.goto(pageUrl('ru/index.html'));
@@ -296,7 +319,7 @@ async function checkLanguagePreference(browser, base) {
     await language('ar');
 
     await page.goto(pageUrl(`${locale}/index.html`));
-    await page.locator('[data-site-language-choice=en]').click();
+    await switchLanguage(page, "en");
     await language('en');
     await page.goto(pageUrl(product));
     await language('en');

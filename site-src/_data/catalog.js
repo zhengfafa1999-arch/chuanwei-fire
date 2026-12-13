@@ -1,5 +1,6 @@
 import { versionedProductImage } from '../lib/public-asset-versions.js';
 import { productPhotos } from '../lib/product-photos.js';
+import { wetAlarm, wetAlarmLabel, wetAlarmPhoto } from '../lib/wet-alarm-models.js';
 import { productEmailDraft } from "../lib/inquiry.js";
 import { productSupplement } from "../lib/product-supplements.js";
 import fs from "node:fs";
@@ -17,7 +18,7 @@ function readJson(filePath) {
 }
 
 const products = {
-  wetAlarm: readJson(path.join(dataDirectory, "products", "wet-alarm-check-valve.json")),
+  wetAlarm,
   waterCurtain: readJson(path.join(dataDirectory, "products", "water-curtain-nozzles.json")),
   waterMist: readJson(path.join(dataDirectory, "products", "water-mist-nozzles.json"))
 };
@@ -105,7 +106,7 @@ function createWetAlarmPage(localeCode) {
   page.modelColumns = [locale.labels.internationalConfiguration, locale.labels.nominalSize, locale.labels.maximumPressure, locale.labels.referenceHeight, locale.labels.design, locale.labels.factoryReference];
   page.models = product.models.map((model) => {
     const size = `DN${model.dn} / ${model.inch} in`;
-    const configuration = `${size} · ${locale.values[model.connection]} · ${model.factoryReference}`;
+    const configuration = wetAlarmLabel(model, localeCode);
     const subject = `${copy.emailSubject} — ${model.factoryReference}`;
     const body = [copy.emailSubject, configuration, page.route.canonical, "", copy.quoteRequirements].join("\n");
     return {
@@ -119,6 +120,7 @@ function createWetAlarmPage(localeCode) {
       ],
       quote: {
         reference: model.factoryReference,
+        previewReference: wetAlarmPhoto(model)?.factoryReference,
         configuration,
         whatsapp: `${page.whatsAppHref.split("?")[0]}?text=${encodeURIComponent(body)}`,
         email: `${page.emailHref.split("?")[0]}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`

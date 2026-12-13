@@ -220,7 +220,13 @@ for (const entry of catalog) {
     const styles = html => [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)]
       .map(([, href]) => href.endsWith('css/site-navigation.css') ? versionedPublicAsset('css/site-navigation.css', href.slice(0, -'css/site-navigation.css'.length)) : href)
       .filter((href) => !href.endsWith("/css/analytics-consent.css") && !href.endsWith("/css/product-supplement.css"));
-    assert.deepEqual(styles(output), styles(read(baselineFile)), "English stylesheets changed during language-only migration");
+    // Compare the original positions as well as the contents of styles that
+    // are now embedded in the product page instead of fetched separately.
+    const equivalent = output.replace(/<style data-quote-style="(k80-quote|wet-alarm-valve-product)">([\s\S]*?)<\/style>/g, (_, name, css) => {
+      assert.equal(css.trim(), read('css/' + name + '.css').trim(), 'Inline quotation stylesheet differs from its source');
+      return '<link rel="stylesheet" href="../../css/' + name + '.css">';
+    });
+    assert.deepEqual(styles(equivalent), styles(read(baselineFile)), "English stylesheets changed during language-only migration");
     // Shared navigation now includes the approved product menu. Product sections,
     // footer and social order remain covered; navigation has its own validator.
     const body = html => html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1].replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "").replace(/<header\b[^>]*data-global-header[^>]*>[\s\S]*?<\/header>/i, '') || "";

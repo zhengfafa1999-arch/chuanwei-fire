@@ -3,6 +3,7 @@ import path from "node:path";
 import {
   SITE_ROUTES,
   FULL_SITE_LOCALES,
+  MIRRORED_LOCALES,
   createHomeRoute,
   createProductPageRoute,
   resolveSiteRoute
@@ -32,7 +33,7 @@ function listFormalHtml(directory = root) {
 
 const publishedOutputs = [];
 for (const [routeId, route] of Object.entries(SITE_ROUTES)) {
-  for (const locale of ['ru', 'id', 'th', 'vi', 'ms', 'tr']) assert(route.locales[locale]?.status === 'published', `Route '${routeId}' needs a dedicated '${locale}' page.`);
+  for (const locale of MIRRORED_LOCALES) assert(route.locales[locale]?.status === 'published', `Route '${routeId}' needs a dedicated '${locale}' page.`);
   for (const locale of FULL_SITE_LOCALES) {
     const target = route.locales[locale];
     assert(target, `Route '${routeId}' is missing an explicit '${locale}' target or fallback.`);
@@ -64,10 +65,10 @@ const chineseHome = createHomeRoute("zh");
 const arabicHome = createHomeRoute("ar");
 assert(englishHome.languageLinks.ar === "ar/index.html", "English homepage Arabic link is incorrect.");
 assert(englishHome.languageLinks.zh === "zh/index.html", "English homepage Chinese link is incorrect.");
-assert(englishHome.languageLinks.th === "th/index.html", "English homepage Thai link is incorrect.");
-assert(englishHome.languageLinks.vi === "vi/index.html", "English homepage Vietnamese link is incorrect.");
-assert(englishHome.languageLinks.ms === "ms/index.html", "English homepage Malay link is incorrect.");
-assert(englishHome.languageLinks.tr === "tr/index.html", "English homepage Turkish link is incorrect.");
+for (const code of MIRRORED_LOCALES) {
+  assert(englishHome.languageLinks[code] === code + "/index.html", "Incorrect homepage link for " + code);
+  assert(englishHome.languageCanonicals[code] === "https://chuanweifire.com/" + code + "/", "Incorrect homepage canonical for " + code);
+}
 assert(englishHome.languageCanonicals["zh-CN"] === "https://chuanweifire.com/zh/", "Chinese homepage canonical is incorrect.");
 assert(englishHome.languageCanonicals["x-default"] === englishHome.languageCanonicals.en, "Homepage x-default must match English.");
 assert(arabicHome.languageLinks.en === "../index.html", "Arabic homepage English link must be relative to its own file.");

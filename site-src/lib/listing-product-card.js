@@ -26,6 +26,7 @@ export function listingProductCard(product, locale, route, family) {
     configurations: (product.configurations || []).map(item => ({name: localizedText(item.name, locale), href: configurationHref(item)})),
     relatedConfigurations: (product.relatedConfigurations || []).map(item => ({
       name: localizedText(item.name, locale),
+      alarmReference: item.alarmReference,
       searchText: [family.name.en, family.name.ar, item.searchTerms].join(' '),
       href: configurationHref(item),
       image: item.image ? `${route.assetPrefix}${thumbnailFor(item.image)}` : null,

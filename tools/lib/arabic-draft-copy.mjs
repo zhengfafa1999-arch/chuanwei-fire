@@ -1,0 +1,60 @@
+// The original bilingual product templates still supply English WhatsApp prompts.
+// Share the structured draft parser with the other localized editions.
+export const arabicDraftCopy = {
+  locale: 'ar',
+  introduction: 'مرحباً، أود طلب عرض سعر للمنتج التالي.\nالمنتج: ',
+  fields: {
+    'product page': 'صفحة المنتج', 'quantity / destination / requirements': 'الكمية / الوجهة / المتطلبات',
+    'factory model': 'موديل المصنع', connection: 'التوصيل', 'matched cover': 'الغطاء المطابق',
+    quantity: 'الكمية', 'nominal size': 'المقاس الاسمي', 'working pressure': 'ضغط التشغيل',
+    coupling: 'الوصلة', destination: 'الوجهة', size: 'المقاس', 'connection requirement': 'متطلبات التوصيل',
+    'trim requirements': 'متطلبات مجموعة الملحقات', 'release method': 'طريقة الإطلاق',
+    'trim scope': 'نطاق الملحقات', 'air supply requirement': 'متطلبات إمداد الهواء',
+    'pipe size': 'مقاس الأنبوب', 'pipe outside diameter': 'القطر الخارجي للأنبوب',
+    'electrical requirement': 'المتطلبات الكهربائية', 'explosion-protection requirement': 'متطلبات الحماية من الانفجار',
+    style: 'النوع', 'sprinkler model': 'موديل الرشاش', dimensions: 'الأبعاد', reference: 'الرقم المرجعي',
+    'operating requirements': 'متطلبات التشغيل', orientation: 'اتجاه التركيب', temperature: 'درجة الحرارة',
+    thread: 'السن اللولبي', finish: 'التشطيب', response: 'الاستجابة', 'overall length': 'الطول الإجمالي',
+    escutcheon: 'حلقة الزينة', 'product group': 'فئة المنتج', 'k-factor': 'معامل K',
+    'hose length': 'طول الخرطوم', inlet: 'المدخل', pressure: 'الضغط', length: 'الطول',
+    'switch requirement': 'متطلبات المفتاح', 'outlet coupling': 'وصلة المخرج', model: 'الموديل',
+    configuration: 'التكوين', outlet: 'المخرج', 'selection reference': 'مرجع الاختيار',
+    'inlet/outlet': 'المدخل والمخرج', 'quotation ref': 'مرجع طلب عرض السعر',
+    'inlet size': 'مقاس المدخل', 'mating coupling': 'الوصلة المقابلة', 'coupling specification': 'مواصفات الوصلة',
+    'size/connection': 'المقاس والتوصيل', flange: 'الفلنجة', 'cabinet type': 'نوع الخزانة',
+    'size h x w x d': 'الارتفاع × العرض × العمق', material: 'المادة', 'sheet thickness': 'سماكة الصاج',
+    mounting: 'طريقة التركيب', 'internal equipment': 'التجهيزات الداخلية'
+  },
+  placeholders: {
+    model: 'الموديل', requirement: 'المتطلبات', pcs: 'قطعة', DN: 'DN', pressure: 'الضغط',
+    details: 'التفاصيل', country: 'الدولة', 'DN/inch': 'DN/بوصة', 'DN/in': 'DN/بوصة',
+    'flanged/grooved': 'فلنجي/محزّز', 'grooved/flanged': 'محزّز/فلنجي', 'standard/drawing': 'معيار/رسم',
+    sets: 'مجموعات', value: 'القيمة', mm: 'مم',
+    'escutcheon / concealed cover / fixing ring / silver guard / red guard': 'حلقة زينة / غطاء مخفي / حلقة تثبيت / واقٍ فضي / واقٍ أحمر',
+    'drawing or sample': 'رسم أو عينة', thread: 'السن اللولبي', 'upright/pendent': 'قائم/متدلٍّ',
+    rating: 'درجة الحرارة الاسمية', 'pendent/upright': 'متدلٍّ/قائم', 'standard/quick': 'قياسية/سريعة',
+    option: 'الخيار', 'yes/no': 'نعم/لا', 'pendent/upright/sidewall': 'متدلٍّ/قائم/جانبي',
+    'Large K/ESFR': 'معامل K كبير/ESFR', 'upright/pendent/sidewall': 'قائم/متدلٍّ/جانبي',
+    'size/thread': 'المقاس/السن اللولبي', '20/25/30m': '20/25/30 م', required: 'المطلوب',
+    '0.8/1.0/1.6 MPa': '0.8/1.0/1.6 MPa', '0.8/1.6 MPa': '0.8/1.6 MPa',
+    'KN65/BS336/NH/Storz': 'KN65/BS336/NH/Storz', 'BS336/other': 'BS336/أخرى',
+    'SNZ/SNW/SNJ': 'SNZ/SNW/SNJ', type: 'النوع', 'size/standard': 'المقاس/المعيار',
+    'HSW code': 'رمز HSW', reference: 'المرجع', size: 'المقاس', 'QZ/Russian pattern': 'QZ/النمط الروسي',
+    dimensions: 'الأبعاد', material: 'المادة', method: 'الطريقة', list: 'القائمة', quantity: 'الكمية'
+  },
+  phrases: {
+    'Please send the available sizes, connection options and configuration requirements.': 'يرجى إرسال المقاسات المتاحة وخيارات التوصيل ومتطلبات التكوين.',
+    'Please send matching technical documents and the installation drawing.': 'يرجى إرسال المستندات الفنية المطابقة ورسم التركيب.',
+    'Please send matching pressure settings, connection details and a wiring diagram.': 'يرجى إرسال إعدادات الضغط المطابقة وتفاصيل التوصيل ومخطط الأسلاك.',
+    'Please send matching technical data, wiring information and explosion-protection documents.': 'يرجى إرسال البيانات الفنية المطابقة ومعلومات توصيل الأسلاك ومستندات الحماية من الانفجار.',
+    'Please send the available models and quotation.': 'يرجى إرسال الموديلات المتاحة وعرض السعر.',
+    'Please send the available lengths and quotation.': 'يرجى إرسال الأطوال المتاحة وعرض السعر.',
+    'Please send the available models and technical data.': 'يرجى إرسال الموديلات المتاحة والبيانات الفنية.',
+    'Please also send the matching coverage and hydraulic data.': 'يرجى أيضاً إرسال بيانات التغطية والبيانات الهيدروليكية المطابقة.',
+    'Please send the matching technical data.': 'يرجى إرسال البيانات الفنية المطابقة.',
+    'DN20 / 3/4 in': 'DN20 / 3/4 بوصة', 'DN100, 2 x 2.5in BS336': 'DN100، 2 × 2.5 بوصة BS336',
+    'ZSJZ-M-1.2 Saddle-Type Waterflow Switches': 'مفاتيح تدفق المياه من النوع السرجي ZSJZ-M-1.2',
+    'Slanted Single-Outlet Hydrant Valve (SNW65-III)': 'صمام حنفية حريق مائل بمخرج واحد (SNW65-III)',
+    '65-16K-65 Russian-pattern fire department connection': 'وصلة تغذية حريق بالنمط الروسي 65-16K-65'
+  }
+};

@@ -8,6 +8,7 @@ import { websiteBatchFamilies, websiteBatchListings } from './websiteCatalogBatc
 import { sprinklerSeriesCards } from './sprinklerSeries.js';
 import { concealedSeries } from '../lib/concealed-series.js';
 import { largeKEsfrSeries } from '../lib/large-k-esfr-series.js';
+import { wetAlarm, wetAlarmLabel, wetAlarmPhoto } from '../lib/wet-alarm-models.js';
 
 export const DIRECTORY_COPY = {
   en: {
@@ -243,6 +244,21 @@ export function localizedText(value, locale) {
   return value[locale] ?? value.en;
 }
 
+function wetAlarmConfigurations(product, image) {
+  return wetAlarm.models.flatMap((model, index) => {
+    const photo = wetAlarmPhoto(model);
+    if (photo?.src !== image) return [];
+    const reference = model.factoryReference;
+    return [{
+      alarmReference: reference,
+      name: text(wetAlarmLabel(model, 'en'), wetAlarmLabel(model, 'ar')),
+      suffix: `?alarm-model=${reference}#alarm-${reference}`,
+      image: photo.factoryReference === reference ? image : null,
+      searchTerms: [product.name.en, product.name.ar, productSearchTerms(product.routeId, { modelRowIndexes: [index] })].join(' ')
+    }];
+  });
+}
+
 // Configurations with their own identified images appear alongside other products.
 export function flatProducts(family) {
   if (family.id === 'sprinklers') return sprinklerSeriesCards(family);
@@ -258,6 +274,11 @@ export function flatProducts(family) {
       cards[0].relatedConfigurations = relatedSupplementConfigurations(product.routeId).map(item => ({
         ...item, searchTerms: [product.name.en, product.name.ar, item.searchTerms].join(' ')
       }));
+    }
+    if (product.routeId === 'product:' + wetAlarm.id) {
+      for (const card of cards) {
+        card.relatedConfigurations = [...(card.relatedConfigurations || []), ...wetAlarmConfigurations(product, card.image)];
+      }
     }
     return cards;
   });

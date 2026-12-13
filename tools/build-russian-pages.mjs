@@ -10,19 +10,23 @@ import { translateThai } from '../site-src/lib/thai-text.js';
 import { translateVietnamese } from '../site-src/lib/vietnamese-text.js';
 import { translateMalay } from '../site-src/lib/malay-text.js';
 import { translateTurkish } from '../site-src/lib/turkish-text.js';
+import { dictionaryTranslator } from '../site-src/lib/dictionary-translator.js';
 import { versionedProductImage } from '../site-src/lib/public-asset-versions.js';
 import { translateRussian } from '../site-src/lib/russian-text.js';
-import { russianDraftHref, indonesianDraftHref, thaiDraftHref, vietnameseDraftHref, malayDraftHref, turkishDraftHref } from './lib/russian-drafts.mjs';
+import { russianDraftHref, indonesianDraftHref, thaiDraftHref, vietnameseDraftHref, malayDraftHref, turkishDraftHref, spanishDraftHref, frenchDraftHref } from './lib/russian-drafts.mjs';
 import { addLocalizedModelLinks } from './lib/russian-model-links.mjs';
 
 const language = process.argv[2] || 'ru';
+const missingTranslations = new Set();
 const editions = {
   ru: { languageName: 'Russian', translate: translateRussian, localizeDraft: russianDraftHref },
   id: { languageName: 'Indonesian', translate: translateIndonesian, localizeDraft: indonesianDraftHref, illustrations: indonesianIllustrations },
   th: { languageName: 'Thai', translate: translateThai, localizeDraft: thaiDraftHref },
   vi: { languageName: 'Vietnamese', translate: translateVietnamese, localizeDraft: vietnameseDraftHref },
   ms: { languageName: 'Malay', translate: translateMalay, localizeDraft: malayDraftHref },
-  tr: { languageName: 'Turkish', translate: translateTurkish, localizeDraft: turkishDraftHref }
+  tr: { languageName: 'Turkish', translate: translateTurkish, localizeDraft: turkishDraftHref },
+  es: { languageName: 'Spanish', translate: dictionaryTranslator('es', missingTranslations), localizeDraft: spanishDraftHref },
+  fr: { languageName: 'French', translate: dictionaryTranslator('fr', missingTranslations), localizeDraft: frenchDraftHref }
 };
 if (!Object.hasOwn(editions, language)) throw new Error('Unsupported counterpart language: ' + language);
 const { languageName, translate, localizeDraft, illustrations } = editions[language];
@@ -138,6 +142,9 @@ function renderPage(id, route) {
 
 // Complete translation and link resolution for all pages before replacing any output.
 const pages = englishPages.map(([id, route]) => renderPage(id, route));
+if (missingTranslations.size) {
+  throw new Error(`Missing ${missingTranslations.size} ${languageName} translations: ` + JSON.stringify([...missingTranslations]));
+}
 for (const [destination, html] of pages) {
   fs.mkdirSync(path.dirname(destination), {recursive:true});
   fs.writeFileSync(destination, html, 'utf8');

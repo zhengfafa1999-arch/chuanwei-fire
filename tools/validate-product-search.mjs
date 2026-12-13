@@ -4,6 +4,8 @@ import vm from 'node:vm';
 import pages from '../site-src/_data/productIndexPages.js';
 import { PRODUCT_FAMILIES, flatProducts } from '../site-src/_data/productDirectory.js';
 import { thumbnailFor } from '../site-src/_data/catalogThumbnails.js';
+import catalog from '../site-src/_data/catalog.js';
+import { wetAlarm } from '../site-src/lib/wet-alarm-models.js';
 
 // Exercise the browser's actual normalizer, not an independently maintained copy.
 const script = fs.readFileSync(new URL('../assets/js/product-finder.js', import.meta.url), 'utf8');
@@ -119,7 +121,39 @@ for (const page of pages) {
   check(matches('air aspirating foam', 'foam-nozzles').length === 1, `${page.locale}: closed air-aspirating foam sprinkler has a separate pictured entry`);
   check(entries.every(item => !/v11|D:\/work|\{n\d+\}/.test(item.searchText)), `${page.locale}: evidence paths, internal versions and unresolved copy are excluded`);
   check(matches('DN25 ZSTWC').length === 0, `${page.locale}: impingement models cannot inherit standard mist-nozzle DN25`);
-  check(matches('ZSFZ100(G)').every(item => item.href.includes('grooved')), `${page.locale}: grooved wet alarm references stay on the grooved card`);
+  const detail = catalog.find(entry => entry.product.id === wetAlarm.id && entry.locale.lang === page.locale);
+  check(wetAlarm.models.length === 7, 'The seven reviewed wet alarm references must remain available');
+  for (const model of wetAlarm.models) {
+    const reference = model.factoryReference;
+    const quote = detail.models.find(row => row.quote.reference === reference).quote;
+    const photo = wetAlarm.media.find(item => item.configuration === model.connection);
+    const href = `?alarm-model=${reference}#alarm-${reference}`;
+    for (const query of new Set([reference, reference.replace('(G)', 'G'), reference.replace('ZSFZ', 'zsfz ')])) {
+      const results = matches(query);
+      check(results.length === 1 && results[0].href.endsWith(href) && results[0].name === quote.configuration,
+        `${page.locale}: ${query} links directly to the exact detail row`);
+      check(results[0].image.endsWith(thumbnailFor(photo.src)) && results[0].referenceImage === (photo.factoryReference !== reference),
+        `${page.locale}: ${query} correctly identifies the pictured connection and any reference photo`);
+    }
+    const bySize = matches(`wet alarm ${model.connection} DN${model.dn}`).filter(item => item.href.includes('wet-alarm-check'));
+    check(bySize.length === 1 && bySize[0].href.endsWith(href), `${page.locale}: wet alarm size and connection select ${reference}`);
+    for (const [url, key] of [[quote.whatsapp, 'text'], [quote.email, 'body']]) {
+      check(new URL(url).searchParams.get(key).includes(quote.configuration), `${page.locale}: ${reference} in ${key}`);
+    }
+  }
+  for (const query of ['ZSFZ250G', 'ZSFZ150-2.5', 'ZSFZ100 DN150', 'ZSFZ100 grooved', 'ZSFZ150G 275 mm']) {
+    check(!matches(query).length, `${page.locale}: ${query} cannot borrow another configuration's specifications`);
+  }
+  for (const [query, canonical] of [
+    ['K80 pendant 68C', 'K80 pendent 68°C'], ['K80 68 °C', 'K80 68°C'],
+    ['K80 rociador colgante 68C', 'K80 sprinkler pendent 68°C'], ['K80 sprinkleur pendant', 'K80 sprinkler pendent'],
+    ['CWIDWB2', 'CW-ID-WB-2'], ['hidrant', 'hydrant'], ['hidrantes', 'hydrant'], ["poteau d'incendie", 'hydrant']
+  ]) {
+    const expected = matches(canonical).map(item => item.href);
+    check(expected.length > 0, `${page.locale}: ${canonical} resolves`);
+    assert.deepEqual(matches(query).map(item => item.href), expected, `${page.locale}: ${query} matches ${canonical}`);
+    checks += 1;
+  }
   const preactionCards = entries.filter(item => item.href.includes('preaction-valve-assemblies'));
   check(preactionCards.length === 2 && preactionCards.every(item => /#product-photograph-[12]$/.test(item.href)), `${page.locale}: preaction flanged/grooved cards open their exact photographs`);
   check(entries.filter(item => item.family === 'system-valves').slice(0, 12).filter(item => item.href.includes('preaction-valve-assemblies')).length === 2, `${page.locale}: both preaction connections appear on system-valves page 1`);

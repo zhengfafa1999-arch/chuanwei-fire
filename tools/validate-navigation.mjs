@@ -52,6 +52,19 @@ for (const [routeId, definition] of Object.entries(SITE_ROUTES)) {
     assert(html.includes(`href="${versionedPublicAsset('css/site-navigation.css', navigation.assetPrefix)}"`), `${target.outputPath} is missing current shared navigation styles.`);
     assert(html.includes(`src="${versionedPublicAsset('assets/js/site-navigation.js', navigation.assetPrefix)}"`), `${target.outputPath} is missing current shared navigation behavior.`);
     if (html.includes('data-product-finder')) assert(html.includes(`src="${versionedPublicAsset('assets/js/product-finder.js', navigation.assetPrefix)}"`), `${target.outputPath} is missing the current product search behavior.`);
+    const listSrc = versionedPublicAsset('assets/js/inquiry-list.js', navigation.assetPrefix);
+    assert(html.split('src="' + listSrc + '"').length === 2, target.outputPath + ': missing or duplicate inquiry list');
+    assert(!/(?:src|href)="[^"]*\/(?:k80-quote|wet-alarm-inquiry|wet-alarm-valve-product)\.(?:js|css)\b/.test(html), target.outputPath + ': blocked quotation asset dependency');
+    for (const [control, script, style] of [
+      ['id="k80-quote"', 'k80-quote', 'k80-quote'],
+      ['data-alarm-model="', 'wet-alarm-inquiry', 'wet-alarm-valve-product']
+    ]) {
+      if (!html.includes(control)) continue;
+      assert(html.includes('data-quote-style="' + style + '"'), target.outputPath + ': missing quotation styles');
+      assert(html.split('data-quote-script="' + script + '"').length === 2 &&
+        html.includes(fs.readFileSync(path.join(root, 'assets/js', script + '.js'), 'utf8').trim()),
+        target.outputPath + ': missing, duplicate or stale configuration script');
+    }
     const categoryGroups = tags(html, 'details').filter(tag => readAttribute(tag, 'class') === 'global-product-group');
     assert(categoryGroups.length === navigation.productGroups.length, `${target.outputPath} lost a product browsing group.`);
     assert(categoryGroups.every(tag => !/\sopen(?:\s|=|>)/i.test(tag)), `${target.outputPath} product categories must start collapsed.`);
@@ -83,7 +96,7 @@ for (const [routeId, definition] of Object.entries(SITE_ROUTES)) {
       if (item.status === "fallback") fallbackCount += 1;
     }
     assert(currentLanguageCount === 1, `${target.outputPath} must identify exactly one active language.`);
-    assert(!/href=(['"])[^'"]*\?lang=(?:en|ar|zh|ru|id|th|vi|ms|tr)\1/i.test(html), `${target.outputPath} contains an obsolete language query link.`);
+    assert(!/href=(['"])[^'"]*\?lang=(?:en|ar|zh|ru|id|th|vi|ms|tr|es|fr)\1/i.test(html), `${target.outputPath} contains an obsolete language query link.`);
 
     if (definition.kind === "product") {
       assert((html.match(/data-global-product-footer(?:\s|>)/g) ?? []).length === 1, `${target.outputPath} must contain exactly one standardized product footer.`);

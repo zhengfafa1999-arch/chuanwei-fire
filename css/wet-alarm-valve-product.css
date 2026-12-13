@@ -7,3 +7,16 @@
   font-weight: 600;
   text-decoration: underline;
 }
+[data-alarm-model] {
+  scroll-margin-block-start: 8rem;
+}
+[data-alarm-model][aria-current="true"] > td {
+  background: #fff1e9;
+}
+[data-alarm-model][aria-current="true"] > td:first-child {
+  border-inline-start: 4px solid var(--red);
+}
+[data-alarm-reference-label] {
+  display: block;
+  font-size: .875rem;
+}

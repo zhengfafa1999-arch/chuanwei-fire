@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { parseDocument, DomUtils } from 'htmlparser2';
-import { SITE_ORIGIN, SITE_ROUTES } from '../site-src/_data/siteRoutes.js';
+import { SITE_ORIGIN, SITE_ROUTES, MIRRORED_LOCALES } from '../site-src/_data/siteRoutes.js';
 import { indonesianIllustrations } from '../site-src/lib/indonesian-media.js';
 
 const { findAll, findOne, textContent } = DomUtils;
 const locale = process.argv[2] || 'ru';
-assert(['ru', 'id', 'th', 'vi', 'ms', 'tr'].includes(locale), 'Expected locale ru, id, th, vi, ms or tr');
+assert(MIRRORED_LOCALES.includes(locale), 'Expected locale ' + MIRRORED_LOCALES.join(', '));
 const thaiScript = /[\u0e01-\u0e5b]/u;
 const vietnameseText = /[ăâđêôơưàảãáạằ-ỹ]/iu;
 const languageText = { th: thaiScript, vi: vietnameseText }[locale];
-const isLocalizedDraft = locale === 'tr' ? /teklif|ürün|miktar|talep|bilgi/iu : locale === 'ms' ? /\b(?:sebut harga|produk|kuantiti|keperluan|ingin|sila)\b/iu : languageText ? languageText : locale === 'ru' ? /[А-ЯЁа-яё]/ : /(?:penawaran|permintaan|produk|jumlah|pesan|peralatan|tujuan|katalog|hubungi|ingin|tim|model:|mohon|tolong)/i;
+const isLocalizedDraft = locale === 'es' ? /cotización|producto|cantidad|hola|solicitud|envíenme|destino|modelo|catálogo|rociador|conjunto|válvula/iu
+  : locale === 'fr' ? /demande|produit|quantité|bonjour|merci|devis|robinet|raccord|livraison|modèle|catalogue|clapet|ensemble|sprinkleur/iu
+  : locale === 'tr' ? /teklif|ürün|miktar|talep|bilgi/iu : locale === 'ms' ? /\b(?:sebut harga|produk|kuantiti|keperluan|ingin|sila)\b/iu : languageText ? languageText : locale === 'ru' ? /[А-ЯЁа-яё]/ : /(?:penawaran|permintaan|produk|jumlah|pesan|peralatan|tujuan|katalog|hubungi|ingin|tim|model:|mohon|tolong)/i;
 const routes = Object.entries(SITE_ROUTES);
 const english = routes.filter(([, route]) => route.locales.en.status === 'published');
 const englishUrls = new Set(english.map(([, route]) => pagePath(route.locales.en.outputPath)));
@@ -38,18 +40,18 @@ function read(file) {
 }
 
 const datePatterns = [
-  'Jan(?:uari|uary)?|มกราคม|Ocak', 'Feb(?:ruari|ruary)?|กุมภาพันธ์|Şubat',
-  'Mar(?:et|ch)?|Mac|มีนาคม|Mart', 'Apr(?:il)?|เมษายน|Nisan',
-  'May|Mei|พฤษภาคม|Mayıs', 'Jun(?:e|i)?|มิถุนายน|Haziran',
-  'Jul(?:y|i)?|กรกฎาคม|Temmuz', 'Aug(?:ust)?|Agustus|Ogos|สิงหาคม|Ağustos',
-  'Sep(?:t(?:ember)?)?|กันยายน|Eylül', 'Oct(?:ober)?|Oktober|ตุลาคม|Ekim',
-  'Nov(?:ember)?|พฤศจิกายน|Kasım', 'Dec(?:ember)?|Desember|Disember|ธันวาคม|Aralık'
+  'Jan(?:uari|uary|v(?:ier)?)?|มกราคม|Ocak|Ene(?:ro)?', 'Feb(?:ruari|ruary|rero)?|กุมภาพันธ์|Şubat|Févr?(?:ier)?',
+  'Mar(?:et|ch|zo|s)?|Mac|มีนาคม|Mart', 'Apr(?:il)?|เมษายน|Nisan|A[bv]r(?:il)?',
+  'May(?:o)?|Mei|พฤษภาคม|Mayıs|Mai', 'Jun(?:e|io?)?|มิถุนายน|Haziran|Juin',
+  'Jul(?:y|io?)?|กรกฎาคม|Temmuz|Juill?(?:et)?', 'Aug(?:ust)?|Agustus|Ogos|สิงหาคม|Ağustos|Ago(?:sto)?|Août',
+  'Sep(?:t(?:ember|iembre|embre)?)?|กันยายน|Eylül', 'Oct(?:ober|ubre|obre)?|Oktober|ตุลาคม|Ekim',
+  'Nov(?:ember|iembre|embre)?|พฤศจิกายน|Kasım', 'Dec(?:ember)?|Desember|Disember|ธันวาคม|Aralık|Dic(?:iembre)?|Déc(?:embre)?'
 ].map(month =>
-    new RegExp(`^(?:(?:${month})\\.? (\\d{1,2}),?|(\\d{1,2}) (?:${month})) (\\d{4})$`, 'i'));
+    new RegExp(`^(?:(?:${month})\\.? (\\d{1,2}),?|(\\d{1,2}) (?:${month})\\.?) (\\d{4})$`, 'i'));
 
 // Compare table values across decimal punctuation and localized date formats.
 function numericValues(cell) {
-  const value = textContent(cell).trim();
+  const value = textContent(cell).trim().replace(/[\u00a0\u202f]/g, ' ').replace(/ de /gi, ' ');
   if (locale === 'vi') {
     const date = /^(?:ngày )?(\d{1,2}) tháng (\d{1,2}) năm (\d{4})$/i.exec(value);
     if (date) return [date[3], String(Number(date[2])), String(Number(date[1]))];
@@ -60,7 +62,7 @@ function numericValues(cell) {
       if (date) return [date[3], String(index + 1), String(Number(date[1] || date[2]))];
     }
   }
-  return (value.replace(/\u00a0|\u202f/g, ' ')
+  return (value
       .replace(/(?<=\d) (?=\d{3}(?:\D|$))/g, '')
       .replace(/(?<=\d),(?=\d)/g, '.')
       .match(/\d+(?:\.\d+)?/g) || []).sort();
@@ -154,7 +156,7 @@ for (const [id, route] of routes) {
   if (route.locales.en.status !== 'published') continue;
   const enFile = route.locales.en.outputPath;
   const en = read(enFile);
-  if (['ms', 'tr'].includes(locale)) {
+  if (['ms', 'tr', 'es', 'fr'].includes(locale)) {
     check(heading !== textContent(first(en.main, 'h1')).trim(), 'localized page heading');
     check(textContent(first(localized.html, 'title')) !== textContent(first(en.html, 'title')), 'localized SEO title');
     const description = html => all(html, 'meta').find(node => node.attribs.name === 'description')?.attribs.content;

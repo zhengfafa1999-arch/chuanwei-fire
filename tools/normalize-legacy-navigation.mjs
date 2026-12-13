@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { DomUtils, parseDocument } from "htmlparser2";
 import { SITE_ROUTES } from "../site-src/_data/siteRoutes.js";
 import { createSiteNavigation, renderProductFooter, renderSiteHeader } from "../site-src/_data/navigation.js";
 import { VERSIONED_PUBLIC_ASSETS, versionedPublicAsset } from '../site-src/lib/public-asset-versions.js';
@@ -91,14 +92,58 @@ for (const [routeId, definition] of Object.entries(SITE_ROUTES)) {
 
 console.log(`Legacy navigation normalization passed: ${normalizedCount} hand-maintained product pages updated.`);
 
-// Publish the menu styles and both interaction scripts together. Content hashes
-// prevent a cached older asset from accompanying the newly generated markup.
+// Keep configuration controls usable even on hosts where the individual
+// quotation assets are inaccessible. Read from the same source on every build.
+const pickerStyles = new Map(['k80-quote', 'wet-alarm-valve-product'].map(name =>
+  [name, fs.readFileSync(path.join(root, 'css', name + '.css'), 'utf8').trim()]));
+const pickerScripts = new Map(['k80-quote', 'wet-alarm-inquiry'].map(name =>
+  [name, fs.readFileSync(path.join(root, 'assets/js', name + '.js'), 'utf8').trim()]));
+// Carry only this product's translated names and selectable variants with
+// the item. A buyer can then change language on any page, even offline.
+function productLabels(definition) {
+  const entries = [];
+  for (const [locale, target] of Object.entries(definition.locales)) {
+    if (target.status !== 'published') continue;
+    const html = fs.readFileSync(path.join(root, target.outputPath), 'utf8');
+    const heading = html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/i)?.[0];
+    if (!heading) throw new Error('Product name not found: ' + target.outputPath);
+    const name = DomUtils.textContent(parseDocument(heading)).trim().replace(/\s+/gu, ' ');
+    const options = [];
+    for (const [tag] of html.matchAll(/<tr\b[^>]*data-alarm-model="[^"]+"[^>]*>|<option\b[^>]*data-samples="[^"]+"[^>]*>[\s\S]*?<\/option>/gi)) {
+      const node = parseDocument(tag).children[0];
+      const attrs = node.attribs;
+      options.push([attrs['data-alarm-model'] || attrs.value, attrs['data-alarm-configuration'] || DomUtils.textContent(node).trim()]);
+    }
+    entries.push([locale, name, options]);
+  }
+  return JSON.stringify(entries).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
+const localizedNames = new Map();
+function prepareInquiryTools(html, file, definition) {
+  const prefix = path.relative(path.dirname(file), root).replaceAll('\\', '/');
+  const listScript = (prefix ? prefix + '/' : '') + 'assets/js/inquiry-list.js';
+  let result = html.replace(/<link rel="stylesheet" href="[^"]*css\/(k80-quote|wet-alarm-valve-product)\.css(?:\?[^"]*)?">/g,
+    (_, name) => '<style data-quote-style="' + name + '">\n' + pickerStyles.get(name) + '\n</style>');
+  result = result.replace(/<script(?: defer)? src="[^"]*assets\/js\/(k80-quote|wet-alarm-inquiry)\.js(?:\?[^"]*)?"><\/script>/g,
+    (_, name) => '<script data-quote-script="' + name + '">\ndocument.addEventListener("DOMContentLoaded", () => {\n'
+      + pickerScripts.get(name) + '\n}, {once:true});\n</script>');
+  if (!result.includes('assets/js/inquiry-list.js')) result = ensureScript(result, listScript);
+  if (definition.kind === 'product') {
+    if (!localizedNames.has(definition)) localizedNames.set(definition, productLabels(definition));
+    result = result.replace(/<script\b[^>]*src="[^"]*assets\/js\/inquiry-list\.js[^"]*"[^>]*>/,
+      () => '<script src="' + listScript + '" data-quote-labels="' + localizedNames.get(definition) + '">');
+  }
+  return result;
+}
+
+// Content hashes prevent a cached older asset from accompanying new markup.
 let versionedCount = 0;
 for (const definition of Object.values(SITE_ROUTES)) for (const target of Object.values(definition.locales)) {
   if (target.status !== 'published') continue;
   const file = path.join(root, target.outputPath);
   const original = fs.readFileSync(file, 'utf8');
-  const updated = original.replace(/\b(href|src)=(['"])([^'"]+?)\2/g, (match, attribute, quote, reference) => {
+  const updated = prepareInquiryTools(original, file, definition).replace(/\b(href|src)=(['"])([^'"]+?)\2/g, (match, attribute, quote, reference) => {
     const withoutQuery = reference.split('?')[0];
     const asset = VERSIONED_PUBLIC_ASSETS.find(value => withoutQuery.endsWith(value));
     if (!asset) return match;
